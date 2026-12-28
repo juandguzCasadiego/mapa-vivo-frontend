@@ -56,3 +56,34 @@ export function useCellOutline(map: MapLibreMap | null, cell: Cell | null): void
     )
   }, [map, cell])
 }
+
+export function useGrid(map: MapLibreMap | null, size: CellSize): void {
+  useEffect(() => {
+    if (!map) return
+    let controller = new AbortController()
+    const source = () => map.getSource<GeoJSONSource>('grid')
+    const refresh = async () => {
+      controller.abort()
+      controller = new AbortController()
+      const { signal } = controller
+      if (map.getZoom() < GRID_MIN_ZOOM[size]) {
+        source()?.setData(EMPTY)
+        return
+      }
+      const b = map.getBounds()
+      try {
+        const lines = await fetchGrid([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], size, signal)
+        if (!signal.aborted) source()?.setData(lines)
+      } catch {
+        // La cuadrícula es una ayuda visual: si falla, el mapa sigue siendo útil.
+        if (!signal.aborted) source()?.setData(EMPTY)
+      }
+    }
+    void refresh()
+    map.on('moveend', refresh)
+    return () => {
+      controller.abort()
+      map.off('moveend', refresh)
+    }
+  }, [map, size])
+}
