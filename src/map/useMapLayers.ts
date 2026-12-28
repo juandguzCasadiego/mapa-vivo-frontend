@@ -12,3 +12,37 @@ export function useImagery(map: MapLibreMap | null, recent: boolean): void {
     map?.setLayoutProperty('sentinel', 'visibility', recent ? 'visible' : 'none')
   }, [map, recent])
 }
+
+export function useCloudLayers(map: MapLibreMap | null, layers: CloudLayer[], visible: boolean): void {
+  useEffect(() => {
+    if (!map) return
+    for (const cloud of layers) {
+      const id = `clouds-${cloud.id}`
+      const source = map.getSource<RasterTileSource>(id)
+      if (!source) {
+        map.addSource(id, {
+          type: 'raster',
+          tiles: [cloud.tiles],
+          tileSize: 256,
+          maxzoom: cloud.maxZoom,
+          bounds: cloud.bounds,
+          attribution: 'Nubes: NASA GIBS, NOAA, JMA',
+        })
+        map.addLayer(
+          {
+            id,
+            type: 'raster',
+            source: id,
+            maxzoom: 9,
+            // Las nubes se desvanecen al acercarse para dejar ver el terreno.
+            paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.9, 9, 0] },
+          },
+          'places',
+        )
+      } else if (source.tiles[0] !== cloud.tiles) {
+        source.setTiles([cloud.tiles])
+      }
+      map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
+    }
+  }, [map, layers, visible])
+}
