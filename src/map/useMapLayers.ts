@@ -3,14 +3,17 @@ import { useEffect } from 'react'
 import { fetchGrid, type Cell, type CellSize, type CloudLayer } from '../data/api'
 import type { AircraftState } from '../data/useAircraft'
 import { aircraftCollection } from '../lib/geo'
-import { EMPTY } from './style'
+import { DETAIL_ZOOM, EMPTY, SENTINEL_MIN_ZOOM, sharpTileSize, type Imagery } from './style'
 
 const GRID_MIN_ZOOM: Record<CellSize, number> = { 100: 14, 10: 17.5 }
 
-export function useImagery(map: MapLibreMap | null, recent: boolean): void {
+export function useImagery(map: MapLibreMap | null, imagery: Imagery): void {
   useEffect(() => {
-    map?.setLayoutProperty('sentinel', 'visibility', recent ? 'visible' : 'none')
-  }, [map, recent])
+    if (!map) return
+    map.setLayoutProperty('sentinel', 'visibility', imagery === 'archive' ? 'none' : 'visible')
+    // En automático no se piden pasadas donde la foto de archivo ya las reemplaza.
+    map.setLayerZoomRange('sentinel', SENTINEL_MIN_ZOOM, imagery === 'auto' ? DETAIL_ZOOM : 24)
+  }, [map, imagery])
 }
 
 export function useCloudLayers(map: MapLibreMap | null, layers: CloudLayer[], visible: boolean): void {
@@ -23,10 +26,10 @@ export function useCloudLayers(map: MapLibreMap | null, layers: CloudLayer[], vi
         map.addSource(id, {
           type: 'raster',
           tiles: [cloud.tiles],
-          tileSize: 256,
+          tileSize: sharpTileSize(window.devicePixelRatio),
           maxzoom: cloud.maxZoom,
           bounds: cloud.bounds,
-          attribution: 'Nubes: NASA GIBS, NOAA, JMA',
+          attribution: cloud.attribution,
         })
         map.addLayer(
           {

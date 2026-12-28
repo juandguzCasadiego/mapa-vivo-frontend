@@ -6,7 +6,7 @@ import { useCell, type Selection } from './data/useCell'
 import { useClouds } from './data/useClouds'
 import { ago } from './lib/format'
 import { covering, distanceNm } from './lib/geo'
-import { AIRCRAFT_MIN_ZOOM, SENTINEL_MIN_ZOOM } from './map/style'
+import { AIRCRAFT_MIN_ZOOM, DETAIL_ZOOM, SENTINEL_MIN_ZOOM, type Imagery } from './map/style'
 import { useMap } from './map/useMap'
 import { useAircraftLayer, useCellOutline, useCloudLayers, useGrid, useImagery } from './map/useMapLayers'
 import { useViewport, type Viewport } from './map/useViewport'
@@ -47,7 +47,7 @@ export function App() {
   const { live, settled } = useViewport(map)
   const now = useNow(30_000)
 
-  const [recent, setRecent] = useState(true)
+  const [imagery, setImagery] = useState<Imagery>('auto')
   const [cloudsOn, setCloudsOn] = useState(true)
   const [aircraftOn, setAircraftOn] = useState(true)
   const [size, setSize] = useState<CellSize>(100)
@@ -57,7 +57,7 @@ export function App() {
   const aircraft = useAircraft(useMemo(() => aircraftView(settled, aircraftOn), [settled, aircraftOn]))
   const cell = useCell(selection, size)
 
-  useImagery(map, recent)
+  useImagery(map, imagery)
   useCloudLayers(map, clouds.layers, cloudsOn)
   useGrid(map, size)
   useCellOutline(map, cell.cell)
@@ -98,7 +98,7 @@ export function App() {
     : zoom < AIRCRAFT_MIN_ZOOM
       ? 'Acerca el mapa para verlos'
       : (aircraft.error ?? (aircraft.receivedAt ? `${aircraft.items.length} en esta zona` : 'Conectando'))
-  const imageryStatus = !recent
+  const imageryStatus = imagery === 'archive' || (imagery === 'auto' && zoom >= DETAIL_ZOOM)
     ? 'Foto de archivo, puede tener años'
     : zoom < SENTINEL_MIN_ZOOM
       ? 'Acerca el mapa para ver la última pasada'
@@ -115,8 +115,8 @@ export function App() {
         )}
       </main>
       <Legend
-        recent={recent}
-        onRecent={setRecent}
+        imagery={imagery}
+        onImagery={setImagery}
         imageryStatus={imageryStatus}
         clouds={{ on: cloudsOn, status: cloudStatus, problem: cloudsOn && !!clouds.error, onChange: setCloudsOn }}
         aircraft={{

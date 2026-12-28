@@ -1,5 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { parseCoordinates } from '../lib/geo'
+import type { Imagery } from '../map/style'
+
+const IMAGERY: { value: Imagery; label: string }[] = [
+  { value: 'auto', label: 'Automática' },
+  { value: 'recent', label: 'Más reciente' },
+  { value: 'archive', label: 'Más nítida' },
+]
 
 interface Toggle {
   on: boolean
@@ -9,8 +16,8 @@ interface Toggle {
 }
 
 interface Props {
-  recent: boolean
-  onRecent: (recent: boolean) => void
+  imagery: Imagery
+  onImagery: (imagery: Imagery) => void
   imageryStatus: string
   clouds: Toggle
   aircraft: Toggle
@@ -29,7 +36,7 @@ function LayerToggle({ name, on, status, problem, onChange }: Toggle & { name: s
   )
 }
 
-export function Legend({ recent, onRecent, imageryStatus, clouds, aircraft, onGoTo }: Props) {
+export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, onGoTo }: Props) {
   const [text, setText] = useState('')
   const [invalid, setInvalid] = useState(false)
 
@@ -65,12 +72,11 @@ export function Legend({ recent, onRecent, imageryStatus, clouds, aircraft, onGo
       </form>
       <div className="imagery">
         <div className="switch" role="group" aria-label="Imagen del suelo">
-          <button type="button" aria-pressed={recent} onClick={() => onRecent(true)}>
-            Más reciente
-          </button>
-          <button type="button" aria-pressed={!recent} onClick={() => onRecent(false)}>
-            Más nítida
-          </button>
+          {IMAGERY.map(({ value, label }) => (
+            <button key={value} type="button" aria-pressed={imagery === value} onClick={() => onImagery(value)}>
+              {label}
+            </button>
+          ))}
         </div>
         <small>{imageryStatus}</small>
       </div>

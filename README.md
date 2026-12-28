@@ -13,13 +13,19 @@ npm run dev
 
 Abre `http://localhost:5173`. La dirección guarda la posición, así que se puede compartir.
 
-Para publicar, define `VITE_API_URL` con la dirección del backend y ejecuta `npm run build`.
+## Publicar
+
+Cada cambio en `main` se publica en GitHub Pages cuando están listos estos dos ajustes del repositorio:
+
+1. En Settings > Pages, la fuente es GitHub Actions.
+2. En Settings > Secrets and variables > Actions > Variables, `VITE_API_URL` tiene la dirección del backend.
 
 ## Qué se ve
 
-- **Nubes**: tres satélites geoestacionarios, con la antigüedad de la imagen en la leyenda. En Asia y Oceanía la imagen es infrarroja, para que también funcione de noche.
+- **Nubes**: cinco satélites geoestacionarios, con la antigüedad de la imagen en la leyenda. En Asia, el Índico y Oceanía la imagen es infrarroja, para que también funcione de noche.
 - **Aviones**: aparecen desde el zoom 5. Entre un dato y otro avanzan según su rumbo y velocidad.
-- **Más reciente**: última pasada de Sentinel-2, a 10 m por cuadro.
+- **Automática**: usa la última pasada y, desde el zoom 15, la foto de archivo. La leyenda dice cuál se está viendo.
+- **Más reciente**: última pasada de Sentinel-2, a 10 m por cuadro. De cerca se ve suave porque no hay más detalle.
 - **Más nítida**: foto de archivo de Esri, con más detalle y sin fecha reciente.
 - **Celda**: un clic muestra su código, sus coordenadas y cuándo pasó el satélite.
 

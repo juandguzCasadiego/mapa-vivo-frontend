@@ -26,6 +26,7 @@ export interface CloudLayer {
   tiles: string
   maxZoom: number
   bounds: [number, number, number, number]
+  attribution: string
 }
 
 export interface Aircraft {
