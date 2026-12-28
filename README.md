@@ -14,3 +14,28 @@ npm run dev
 Abre `http://localhost:5173`. La dirección guarda la posición, así que se puede compartir.
 
 Para publicar, define `VITE_API_URL` con la dirección del backend y ejecuta `npm run build`.
+
+## Qué se ve
+
+- **Nubes**: tres satélites geoestacionarios, con la antigüedad de la imagen en la leyenda. En Asia y Oceanía la imagen es infrarroja, para que también funcione de noche.
+- **Aviones**: aparecen desde el zoom 5. Entre un dato y otro avanzan según su rumbo y velocidad.
+- **Más reciente**: última pasada de Sentinel-2, a 10 m por cuadro.
+- **Más nítida**: foto de archivo de Esri, con más detalle y sin fecha reciente.
+- **Celda**: un clic muestra su código, sus coordenadas y cuándo pasó el satélite.
+
+## Organización
+
+```
+src/data   llamadas al backend y conexión de aviones
+src/map    estilo, capas y vista de MapLibre
+src/ui     marco, leyenda y panel de la celda
+src/lib    cálculos y textos
+```
+
+## Condiciones de las fuentes
+
+adsb.fi solo admite uso personal no comercial y exige citarlo con enlace. Las imágenes de Esri tienen sus propias condiciones. Hay que revisar ambas antes de un uso comercial.
+
+## Ramas
+
+`main` tiene lo publicado y `developer` lo que está en curso. Cada función sale de `developer` en una rama `feature/nombre` y vuelve con un merge.
