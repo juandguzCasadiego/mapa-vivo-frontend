@@ -23,7 +23,7 @@ function Imagery({ scene, now }: { scene: Scene | null; now: number }) {
   return (
     <>
       <p className="captured">
-        Última vista {ago(scene.capturedAt, now)}
+        Último paso del satélite {ago(scene.capturedAt, now)}
         <span>{longDate(scene.capturedAt)}</span>
       </p>
       <dl>
