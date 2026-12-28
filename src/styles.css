@@ -1,0 +1,50 @@
+:root {
+  --paper: #e9f1f2;
+  --ink: #16384a;
+  --ink-soft: #47687a;
+  --line: #9cb9c4;
+  --water: #c9dfe5;
+  --magenta: #b01764;
+  --collar: 26px;
+  font-family: 'Overpass Variable', sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+*,
+*::before {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 2px;
+}
+
+small {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.problem {
+  color: var(--magenta);
+}
