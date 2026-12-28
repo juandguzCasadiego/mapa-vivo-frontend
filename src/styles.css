@@ -325,3 +325,48 @@ small {
   color: var(--ink);
   font: 600 12px/1.5 'Overpass Variable', sans-serif;
 }
+
+@media (max-width: 720px) {
+  .sheet {
+    --collar: 22px;
+  }
+
+  .legend {
+    gap: 10px 16px;
+    padding: 10px 12px 12px;
+  }
+
+  .legend h1 {
+    font-size: 24px;
+  }
+
+  .field input {
+    width: 150px;
+  }
+
+  .imagery {
+    width: 100%;
+  }
+
+  .imagery .switch {
+    display: flex;
+  }
+
+  .imagery .switch button {
+    flex: 1;
+  }
+
+  .layer {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cell-panel {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 60%;
+  }
+}
