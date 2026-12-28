@@ -220,3 +220,89 @@ small {
 .layer small {
   display: block;
 }
+
+/* Celda seleccionada */
+.cell-panel {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  right: 14px;
+  width: 300px;
+  max-height: calc(100% - 60px);
+  overflow: auto;
+  padding: 16px 18px 18px;
+  background: var(--paper);
+  border-top: 5px solid var(--magenta);
+}
+
+.cell-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.cell-panel h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 750;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-panel p {
+  margin: 14px 0 0;
+}
+
+.cell-panel .switch {
+  display: flex;
+}
+
+.cell-panel .switch button {
+  flex: 1;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: -8px;
+  border: 0;
+  background: none;
+}
+
+.close svg {
+  width: 16px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.captured {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.captured span {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.cell-panel dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  margin: 14px 0 0;
+}
+
+.cell-panel dt {
+  color: var(--ink-soft);
+}
+
+.cell-panel dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
