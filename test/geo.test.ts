@@ -34,3 +34,12 @@ describe('coordenadas', () => {
     expect(longitude(190, 0)).toBe('170° O')
   })
 })
+
+describe('satélite de la zona', () => {
+  const layers = [{ id: 'este', bounds: [-106, -60, -15, 60] as [number, number, number, number] }]
+  it('encuentra el que cubre el punto aunque el mapa haya dado la vuelta', () => {
+    expect(covering(layers, [-74, 4])?.id).toBe('este')
+    expect(covering(layers, [286, 4])?.id).toBe('este')
+    expect(covering(layers, [10, 45])).toBeUndefined()
+  })
+})
