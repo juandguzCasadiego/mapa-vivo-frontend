@@ -81,3 +81,22 @@ export const baseStyle = (): StyleSpecification => ({
     },
   ],
 })
+
+/** Silueta apuntando al norte, dibujada al doble para pantallas densas. */
+export function planeIcon(): ImageData {
+  const size = 64
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const context = canvas.getContext('2d')!
+  context.scale(size / 24, size / 24)
+  const shape = new Path2D(
+    'M12 1.5c-.9 0-1.5 1.4-1.5 3v4.7L2.5 14v2l8-2.4v4.6L8 20v1.6l4-1.1 4 1.1V20l-2.5-1.8v-4.6l8 2.4v-2l-8-4.8V4.5c0-1.6-.6-3-1.5-3z',
+  )
+  context.lineJoin = 'round'
+  context.lineWidth = 2
+  context.strokeStyle = '#16384a'
+  context.stroke(shape)
+  context.fillStyle = '#ffe45c'
+  context.fill(shape)
+  return context.getImageData(0, 0, size, size)
+}
