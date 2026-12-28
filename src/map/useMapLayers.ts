@@ -5,7 +5,7 @@ import type { AircraftState } from '../data/useAircraft'
 import { aircraftCollection } from '../lib/geo'
 import { CLEAN_MIN_ZOOM, DETAIL_ZOOM, EMPTY, sharpTileSize, type Imagery } from './style'
 
-const GRID_MIN_ZOOM: Record<CellSize, number> = { 100: 14, 10: 17.5 }
+const GRID_MIN_ZOOM: Record<CellSize, number> = { 100: 14, 50: 15, 10: 17.5 }
 
 export function useImagery(map: MapLibreMap | null, imagery: Imagery, archiveCloudy: boolean): void {
   useEffect(() => {

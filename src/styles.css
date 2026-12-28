@@ -264,6 +264,8 @@ small {
 
 .cell-panel .switch button {
   flex: 1;
+  padding: 2px 4px 0;
+  white-space: nowrap;
 }
 
 .close {

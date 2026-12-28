@@ -14,6 +14,7 @@ interface Props {
 
 const SIZES: { value: CellSize; label: string }[] = [
   { value: 100, label: '1 hectárea' },
+  { value: 50, label: '50 × 50 m' },
   { value: 10, label: '100 m²' },
 ]
 

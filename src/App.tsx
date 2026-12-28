@@ -15,7 +15,7 @@ import { CellPanel } from './ui/CellPanel'
 import { Collar } from './ui/Collar'
 import { Legend } from './ui/Legend'
 
-const CELL_ZOOM: Record<CellSize, number> = { 100: 16.5, 10: 18.5 }
+const CELL_ZOOM: Record<CellSize, number> = { 100: 16.5, 50: 17.3, 10: 18.5 }
 const MAX_RADIUS_NM = 250
 
 function useNow(intervalMs: number): number {
@@ -60,7 +60,7 @@ export function App() {
   const [imagery, setImagery] = useState<Imagery>('auto')
   const [cloudsOn, setCloudsOn] = useState(true)
   const [aircraftOn, setAircraftOn] = useState(true)
-  const [size, setSize] = useState<CellSize>(100)
+  const [size, setSize] = useState<CellSize>(50)
   const [selection, setSelection] = useState<Selection | null>(null)
 
   const clouds = useClouds(cloudsOn)
