@@ -29,3 +29,10 @@ export function aircraftCollection(items: Aircraft[], receivedAt: number, now: n
     })),
   }
 }
+
+type Bounds = [west: number, south: number, east: number, north: number]
+
+export function covering<T extends { bounds: Bounds }>(layers: T[], [lon, lat]: [number, number]): T | undefined {
+  const wrapped = ((((lon + 180) % 360) + 360) % 360) - 180
+  return layers.find(({ bounds: [w, s, e, n] }) => wrapped >= w && wrapped <= e && lat >= s && lat <= n)
+}
