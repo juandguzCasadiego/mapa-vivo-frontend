@@ -14,6 +14,7 @@ interface Props {
 
 const SIZES: { value: CellSize; label: string }[] = [
   { value: 100, label: '1 hectárea' },
+  { value: 50, label: '50 × 50 m' },
   { value: 10, label: '100 m²' },
 ]
 
@@ -22,7 +23,7 @@ function Imagery({ scene, now }: { scene: Scene | null; now: number }) {
   return (
     <>
       <p className="captured">
-        Última vista {ago(scene.capturedAt, now)}
+        Último paso del satélite {ago(scene.capturedAt, now)}
         <span>{longDate(scene.capturedAt)}</span>
       </p>
       <dl>

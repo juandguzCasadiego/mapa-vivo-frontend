@@ -27,6 +27,12 @@ export function longDate(iso: string): string {
   return dateTime.format(new Date(iso))
 }
 
+const day = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeZone: 'UTC' })
+
+export function shortDate(date: Date): string {
+  return day.format(date)
+}
+
 export function latitude(value: number, decimals = 5): string {
   return `${Math.abs(value).toFixed(decimals)}° ${value < 0 ? 'S' : 'N'}`
 }

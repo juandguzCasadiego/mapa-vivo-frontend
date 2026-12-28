@@ -2,7 +2,7 @@ import type { MultiLineString, Position } from 'geojson'
 
 export const API_URL: string = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
-export type CellSize = 10 | 100
+export type CellSize = 10 | 50 | 100
 
 export interface Cell {
   id: string
