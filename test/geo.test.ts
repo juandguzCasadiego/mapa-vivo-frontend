@@ -18,3 +18,19 @@ describe('avance de los aviones', () => {
     expect(advance(plane, 600)).toEqual(advance(plane, 60))
   })
 })
+
+describe('coordenadas', () => {
+  it('acepta coma o espacio', () => {
+    expect(parseCoordinates('4.711, -74.072')).toEqual({ lat: 4.711, lon: -74.072 })
+    expect(parseCoordinates('4.711 -74.072')).toEqual({ lat: 4.711, lon: -74.072 })
+  })
+  it('rechaza texto y valores fuera de rango', () => {
+    expect(parseCoordinates('Bogotá')).toBeNull()
+    expect(parseCoordinates('95, 10')).toBeNull()
+  })
+  it('escribe el hemisferio en español', () => {
+    expect(latitude(-34.6, 1)).toBe('34.6° S')
+    expect(longitude(-74.07, 2)).toBe('74.07° O')
+    expect(longitude(190, 0)).toBe('170° O')
+  })
+})
