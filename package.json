@@ -1,6 +1,6 @@
 {
   "name": "mapa-vivo-frontend",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": true,
   "description": "Mapa global en vivo con cuadrícula de una hectárea",
   "type": "module",
