@@ -39,3 +39,18 @@ export interface Aircraft {
   heading: number | null
   age: number
 }
+
+async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
+  let response: Response
+  try {
+    response = await fetch(`${API_URL}${path}`, { signal })
+  } catch (error) {
+    if (signal?.aborted) throw error
+    throw new Error('No hay conexión con el servidor. Revisa que el backend esté encendido.', { cause: error })
+  }
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { message?: string } | null
+    throw new Error(body?.message ?? `El servidor respondió con el código ${response.status}`)
+  }
+  return (await response.json()) as T
+}
