@@ -67,3 +67,12 @@ export function fetchGrid(bounds: [number, number, number, number], size: CellSi
 export async function fetchClouds(signal: AbortSignal): Promise<CloudLayer[]> {
   return (await get<{ layers: CloudLayer[] }>('/api/clouds', signal)).layers
 }
+
+/** MapLibre pide las teselas desde un worker, que necesita la dirección completa. */
+export function sentinelTiles(): string {
+  return `${API_URL || window.location.origin}/api/sentinel/{z}/{x}/{y}`
+}
+
+export function aircraftSocketUrl(): string {
+  return `${(API_URL || window.location.origin).replace(/^http/, 'ws')}/api/aircraft`
+}
