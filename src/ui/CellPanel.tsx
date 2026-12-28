@@ -22,13 +22,13 @@ function Imagery({ scene, now }: { scene: Scene | null; now: number }) {
   return (
     <>
       <p className="captured">
-        Última pasada {ago(scene.capturedAt, now)}
+        Última vista {ago(scene.capturedAt, now)}
         <span>{longDate(scene.capturedAt)}</span>
       </p>
       <dl>
         <dt>Satélite</dt>
         <dd>{satelliteName(scene.satellite)}</dd>
-        <dt>Nubes en la imagen</dt>
+        <dt>Nubes en toda la escena</dt>
         <dd>{Math.round(scene.cloudCover)} %</dd>
       </dl>
     </>
