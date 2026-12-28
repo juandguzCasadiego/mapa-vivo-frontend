@@ -1,0 +1,102 @@
+import type { FeatureCollection } from 'geojson'
+import type { StyleSpecification } from 'maplibre-gl'
+import { sentinelTiles } from '../data/api'
+
+export const SELECTION = '#d81b7a'
+export const SENTINEL_MIN_ZOOM = 12
+export const AIRCRAFT_MIN_ZOOM = 5
+// Sin blankTile, Esri manda un cuadro gris donde no tiene detalle y tapa el nivel anterior.
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services'
+export const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
+
+export const baseStyle = (): StyleSpecification => ({
+  version: 8,
+  projection: { type: 'globe' },
+  sources: {
+    archive: {
+      type: 'raster',
+      tiles: [`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false`],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: 'Imágenes de archivo: Esri, Maxar, Earthstar Geographics',
+    },
+    sentinel: {
+      type: 'raster',
+      tiles: [sentinelTiles()],
+      tileSize: 256,
+      minzoom: 11,
+      maxzoom: 15,
+      attribution: 'Contiene datos modificados de Copernicus Sentinel',
+    },
+    places: {
+      type: 'raster',
+      tiles: [`${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`],
+      tileSize: 256,
+      maxzoom: 19,
+    },
+    grid: { type: 'geojson', data: EMPTY },
+    cell: { type: 'geojson', data: EMPTY },
+    aircraft: { type: 'geojson', data: EMPTY, attribution: 'Aviones: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>' },
+  },
+  layers: [
+    { id: 'background', type: 'background', paint: { 'background-color': '#24536a' } },
+    { id: 'archive', type: 'raster', source: 'archive' },
+    {
+      id: 'sentinel',
+      type: 'raster',
+      source: 'sentinel',
+      minzoom: SENTINEL_MIN_ZOOM,
+      // Sin suavizado: de cerca, cada cuadro de la imagen son 100 m² reales.
+      paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 200 },
+    },
+    { id: 'places', type: 'raster', source: 'places' },
+    {
+      id: 'grid',
+      type: 'line',
+      source: 'grid',
+      paint: { 'line-color': '#ffffff', 'line-opacity': 0.45, 'line-width': 0.8 },
+    },
+    { id: 'cell-fill', type: 'fill', source: 'cell', paint: { 'fill-color': SELECTION, 'fill-opacity': 0.12 } },
+    { id: 'cell-halo', type: 'line', source: 'cell', paint: { 'line-color': '#ffffff', 'line-width': 5 } },
+    { id: 'cell-line', type: 'line', source: 'cell', paint: { 'line-color': SELECTION, 'line-width': 2.5 } },
+    {
+      id: 'aircraft',
+      type: 'symbol',
+      source: 'aircraft',
+      minzoom: AIRCRAFT_MIN_ZOOM,
+      layout: {
+        'icon-image': 'plane',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.45, 10, 0.8],
+        'icon-rotate': ['get', 'heading'],
+        'icon-rotation-alignment': 'map',
+        'icon-allow-overlap': true,
+        'text-field': ['step', ['zoom'], '', 8, ['get', 'label']],
+        'text-font': ['Overpass Variable'],
+        'text-size': 12,
+        'text-offset': [0, 1.3],
+        'text-anchor': 'top',
+        'text-optional': true,
+      },
+      paint: { 'text-color': '#ffffff', 'text-halo-color': '#16384a', 'text-halo-width': 1.4 },
+    },
+  ],
+})
+
+/** Silueta apuntando al norte, dibujada al doble para pantallas densas. */
+export function planeIcon(): ImageData {
+  const size = 64
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const context = canvas.getContext('2d')!
+  context.scale(size / 24, size / 24)
+  const shape = new Path2D(
+    'M12 1.5c-.9 0-1.5 1.4-1.5 3v4.7L2.5 14v2l8-2.4v4.6L8 20v1.6l4-1.1 4 1.1V20l-2.5-1.8v-4.6l8 2.4v-2l-8-4.8V4.5c0-1.6-.6-3-1.5-3z',
+  )
+  context.lineJoin = 'round'
+  context.lineWidth = 2
+  context.strokeStyle = '#16384a'
+  context.stroke(shape)
+  context.fillStyle = '#ffe45c'
+  context.fill(shape)
+  return context.getImageData(0, 0, size, size)
+}
