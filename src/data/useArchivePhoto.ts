@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { bestPhoto, measurePhoto, photoDate, tileAt, type PhotoQuality } from '../lib/photo'
+import { bestPhoto, measurePhoto, photoDate, tileAt, type PhotoPriority, type PhotoQuality } from '../lib/photo'
 import { ARCHIVES, fillTile, type Archive } from '../map/style'
 
 export interface ArchivePhoto {
@@ -47,7 +47,7 @@ async function readDate(archive: Archive, lon: number, lat: number, signal: Abor
 }
 
 /** Compara las versiones de la foto en el centro de la vista y busca la fecha de la elegida. */
-export function useArchivePhoto(center: [number, number] | null, zoom: number): ArchivePhoto {
+export function useArchivePhoto(center: [number, number] | null, zoom: number, priority: PhotoPriority): ArchivePhoto {
   const [photo, setPhoto] = useState<ArchivePhoto>(DEFAULT)
   const level = Math.min(18, Math.max(15, Math.floor(zoom) + 1))
   const tile = center ? `${level}/${tileAt(center[0], center[1], level).join('/')}` : null
@@ -66,7 +66,7 @@ export function useArchivePhoto(center: [number, number] | null, zoom: number): 
         found = await Promise.all(ARCHIVES.map((a) => measure(fillTile(a.tiles, 17, x >> 1, y >> 1), signal)))
       }
       if (signal.aborted) return
-      const best = bestPhoto(found)
+      const best = bestPhoto(found, priority)
       const cloudy = best === null && found.some(Boolean)
       const archive = ARCHIVES[best ?? 0]!
       setPhoto((previous) => ({ archive, cloudy, date: previous.archive === archive ? previous.date : null }))
@@ -77,7 +77,7 @@ export function useArchivePhoto(center: [number, number] | null, zoom: number): 
     return () => controller.abort()
     // La fecha se consulta en el centro, pero solo se repite al cambiar de tesela.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tile])
+  }, [tile, priority])
 
   return tile ? photo : { ...photo, cloudy: false }
 }

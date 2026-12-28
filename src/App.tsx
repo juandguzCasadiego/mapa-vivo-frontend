@@ -70,7 +70,7 @@ export function App() {
   const cell = useCell(selection, size)
 
   const closeUp = imagery !== 'recent' && !!settled && settled.zoom >= DETAIL_ZOOM
-  const photo = useArchivePhoto(closeUp ? settled.center : null, settled?.zoom ?? 0)
+  const photo = useArchivePhoto(closeUp ? settled.center : null, settled?.zoom ?? 0, imagery === 'archive' ? 'detail' : 'recent')
   useImagery(map, imagery, photo)
   useCloudLayers(map, clouds.layers, cloudsOn)
   useGrid(map, size)
