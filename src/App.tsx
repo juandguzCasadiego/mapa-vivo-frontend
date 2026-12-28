@@ -5,7 +5,7 @@ import { dropStale, useAircraft, type AircraftView } from './data/useAircraft'
 import { useCell, type Selection } from './data/useCell'
 import { useClouds } from './data/useClouds'
 import { ago, aircraftSummary } from './lib/format'
-import { covering, distanceNm } from './lib/geo'
+import { covering, distanceNm, inView } from './lib/geo'
 import { AIRCRAFT_MIN_ZOOM, DETAIL_ZOOM, SENTINEL_MIN_ZOOM, type Imagery } from './map/style'
 import { useMap } from './map/useMap'
 import { useAircraftLayer, useCellOutline, useCloudLayers, useGrid, useImagery } from './map/useMapLayers'
@@ -98,7 +98,7 @@ export function App() {
     ? 'Apagados'
     : zoom < AIRCRAFT_MIN_ZOOM
       ? 'Acerca el mapa para verlos'
-      : aircraftSummary(aircraft, now)
+      : aircraftSummary({ ...aircraft, visible: settled ? inView(aircraft.items, settled).length : 0 }, now)
   const imageryStatus = imagery === 'archive' || (imagery === 'auto' && zoom >= DETAIL_ZOOM)
     ? 'Foto de archivo, puede tener años'
     : zoom < SENTINEL_MIN_ZOOM

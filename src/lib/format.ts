@@ -10,15 +10,15 @@ export function ago(iso: string, now: number): string {
 }
 
 interface AircraftSummary {
-  items: unknown[]
+  visible: number
   receivedAt: number
   error: string | null
 }
 
 /** Mientras haya aviones en pantalla, un fallo se cuenta como retraso y no como error. */
-export function aircraftSummary({ items, receivedAt, error }: AircraftSummary, now: number): string {
+export function aircraftSummary({ visible, receivedAt, error }: AircraftSummary, now: number): string {
   if (!receivedAt) return error ?? 'Conectando'
-  if (!error) return `${items.length} en esta zona`
+  if (!error) return visible ? `${visible} a la vista` : 'Ninguno a la vista'
   const seconds = Math.max(0, Math.round((now - receivedAt) / 1000))
   return seconds < 60 ? 'Datos de hace menos de un minuto' : `Datos de ${ago(new Date(receivedAt).toISOString(), now)}`
 }
