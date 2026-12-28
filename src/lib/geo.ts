@@ -37,6 +37,18 @@ export function covering<T extends { bounds: Bounds }>(layers: T[], [lon, lat]: 
   return layers.find(({ bounds: [w, s, e, n] }) => wrapped >= w && wrapped <= e && lat >= s && lat <= n)
 }
 
+/** Aviones dentro de la vista. La consulta trae una zona más amplia. */
+export function inView<T extends { lon: number; lat: number }>(
+  items: T[],
+  view: { west: number; south: number; east: number; north: number },
+): T[] {
+  return items.filter(({ lon, lat }) => {
+    // La vista puede pasar de 180° cuando se da la vuelta al mundo.
+    const fromWest = (((lon - view.west) % 360) + 360) % 360
+    return fromWest <= view.east - view.west && lat >= view.south && lat <= view.north
+  })
+}
+
 export function distanceNm([lon1, lat1]: [number, number], [lon2, lat2]: [number, number]): number {
   const a =
     Math.sin(((lat2 - lat1) * RAD) / 2) ** 2 +
