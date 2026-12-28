@@ -26,7 +26,7 @@ Cada cambio en `main` se publica en GitHub Pages cuando están listos estos dos 
 - **Aviones**: aparecen desde el zoom 5. Entre un dato y otro avanzan según su rumbo y velocidad.
 - **Automática**: mosaico mundial sin nubes de 2025 y, desde el zoom 14, la foto de archivo. Si ahí la foto está tapada por nubes, sigue con el mosaico. La leyenda dice cuál se está viendo.
 - **Más reciente**: para cada zona, la pasada de Sentinel-2 más nueva que está despejada, a 10 m por cuadro. De cerca se ve suave porque no hay más detalle.
-- **Más nítida**: foto de archivo de Esri, con más detalle y sin fecha reciente.
+- **Más nítida**: foto de archivo de Esri. Compara la versión actual con la de 2023 y muestra la que tiene más detalle en la zona, con su fecha.
 - **Celda**: un clic muestra su código, sus coordenadas y cuándo pasó el satélite.
 
 ## Organización

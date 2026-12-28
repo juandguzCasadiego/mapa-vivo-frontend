@@ -10,10 +10,30 @@ export type Imagery = 'auto' | 'recent' | 'archive'
 export const AIRCRAFT_MIN_ZOOM = 5
 // Sin blankTile, Esri manda un cuadro gris donde no tiene detalle y tapa el nivel anterior.
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services'
-const ARCHIVE = `${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false`
+export interface Archive {
+  tiles: string
+  /** Capa que dice cuándo se tomó cada foto. */
+  metadata: string
+}
 
-export function archiveTile(z: number, x: number, y: number): string {
-  return ARCHIVE.replace('{z}', `${z}`).replace('{y}', `${y}`).replace('{x}', `${x}`)
+/**
+ * Versiones de la foto de archivo, con la actual primero. En muchas zonas rurales
+ * la de 2023 usa una toma más nítida que la que la reemplazó.
+ */
+export const ARCHIVES: [Archive, ...Archive[]] = [
+  {
+    tiles: `${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false`,
+    metadata: `${ESRI}/World_Imagery/MapServer/0`,
+  },
+  {
+    tiles:
+      'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47963/{z}/{y}/{x}',
+    metadata: 'https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2023_r06/MapServer/5',
+  },
+]
+
+export function fillTile(template: string, z: number, x: number, y: number): string {
+  return template.replace('{z}', `${z}`).replace('{y}', `${y}`).replace('{x}', `${x}`)
 }
 
 /** Más lejos se ve el globo completo y basta la foto de archivo. */
@@ -35,7 +55,7 @@ export const baseStyle = (): StyleSpecification => ({
   sources: {
     archive: {
       type: 'raster',
-      tiles: [ARCHIVE],
+      tiles: [ARCHIVES[0].tiles],
       tileSize: sharpTileSize(window.devicePixelRatio),
       // Algunas ciudades llegan a 20. Donde no hay, se mantiene el nivel anterior.
       maxzoom: 20,
