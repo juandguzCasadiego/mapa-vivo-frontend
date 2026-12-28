@@ -43,3 +43,21 @@ describe('satélite de la zona', () => {
     expect(covering(layers, [10, 45])).toBeUndefined()
   })
 })
+
+describe('marcas del borde', () => {
+  it('usa valores redondos y respeta el máximo', () => {
+    expect(ticks(-74.12, -73.98, 8)).toEqual({ values: [-74.12, -74.1, -74.08, -74.06, -74.04, -74.02, -74, -73.98], decimals: 2 })
+    expect(ticks(-180, 180, 6).values.length).toBeLessThanOrEqual(13)
+  })
+})
+
+describe('textos', () => {
+  it('elige la unidad de tiempo', () => {
+    const now = Date.parse('2026-12-28T12:00:00Z')
+    expect(ago('2026-12-28T11:48:00Z', now)).toBe('hace 12 minutos')
+    expect(ago('2026-12-25T12:00:00Z', now)).toBe('hace 3 días')
+  })
+  it('nombra el satélite', () => {
+    expect(satelliteName('sentinel-2a')).toBe('Sentinel-2A')
+  })
+})
