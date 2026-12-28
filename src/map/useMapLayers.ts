@@ -4,23 +4,30 @@ import { fetchGrid, type Cell, type CellSize, type CloudLayer } from '../data/ap
 import type { AircraftState } from '../data/useAircraft'
 import type { ArchivePhoto } from '../data/useArchivePhoto'
 import { aircraftCollection } from '../lib/geo'
-import { CLEAN_MIN_ZOOM, DETAIL_ZOOM, EMPTY, sharpTileSize, type Imagery } from './style'
+import { CLEAN_MIN_ZOOM, dailyTiles, DETAIL_ZOOM, EMPTY, sharpTileSize, type Imagery } from './style'
 
 const GRID_MIN_ZOOM: Record<CellSize, number> = { 100: 14, 50: 15, 10: 17.5 }
 
-export function useImagery(map: MapLibreMap | null, imagery: Imagery, { archive, cloudy }: ArchivePhoto): void {
+export function useImagery(map: MapLibreMap | null, imagery: Imagery, { archive, cloudy }: ArchivePhoto, dailyDate: string): void {
   useEffect(() => {
     const source = map?.getSource<RasterTileSource>('archive')
     if (source && source.tiles[0] !== archive.tiles) source.setTiles([archive.tiles])
   }, [map, archive])
 
   useEffect(() => {
+    const source = map?.getSource<RasterTileSource>('daily')
+    const tiles = dailyTiles(dailyDate)
+    if (source && source.tiles[0] !== tiles) source.setTiles([tiles])
+  }, [map, dailyDate])
+
+  useEffect(() => {
     if (!map) return
-    map.setLayoutProperty('sentinel', 'visibility', imagery === 'recent' ? 'visible' : 'none')
-    map.setLayoutProperty('clean', 'visibility', imagery === 'archive' ? 'none' : 'visible')
+    const show = (id: string, visible: boolean) => map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
+    show('daily', imagery !== 'archive')
+    show('sentinel', imagery === 'recent')
+    show('clean', imagery === 'archive')
     // De cerca manda la foto nítida, salvo que ahí esté tapada por nubes.
-    const toDetail = imagery === 'auto' && !cloudy
-    map.setLayerZoomRange('clean', CLEAN_MIN_ZOOM, toDetail ? DETAIL_ZOOM : 24)
+    map.setLayerZoomRange('clean', CLEAN_MIN_ZOOM, cloudy ? 24 : DETAIL_ZOOM)
   }, [map, imagery, cloudy])
 }
 

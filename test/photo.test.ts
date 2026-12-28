@@ -16,17 +16,12 @@ it('mide las nubes y el detalle', () => {
 const clear = (detail: number) => ({ pale: 0, detail })
 const covered = { pale: 0.9, detail: 5 }
 
-it('por defecto usa la foto más nueva sin nubes', () => {
-  expect(bestPhoto([clear(108), clear(317)], 'recent')).toBe(0)
-  expect(bestPhoto([covered, clear(5)], 'recent')).toBe(1)
-  expect(bestPhoto([null, clear(5)], 'recent')).toBe(1)
-  expect(bestPhoto([covered, covered], 'recent')).toBeNull()
-})
-
-it('al pedir detalle acepta una más vieja solo si gana con claridad', () => {
-  expect(bestPhoto([clear(108), clear(317)], 'detail')).toBe(1)
-  expect(bestPhoto([clear(100), clear(140)], 'detail')).toBe(0)
-  expect(bestPhoto([clear(10), covered], 'detail')).toBe(0)
+it('usa una versión más vieja solo si gana con claridad', () => {
+  expect(bestPhoto([clear(108), clear(317)])).toBe(1)
+  expect(bestPhoto([clear(100), clear(140)])).toBe(0)
+  expect(bestPhoto([clear(10), covered])).toBe(0)
+  expect(bestPhoto([covered, clear(5)])).toBe(1)
+  expect(bestPhoto([covered, covered])).toBeNull()
 })
 
 it('lee la fecha de Esri', () => {

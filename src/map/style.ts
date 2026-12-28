@@ -6,7 +6,8 @@ export const SELECTION = '#d81b7a'
 export const SENTINEL_MIN_ZOOM = 12
 /** Desde aquí un cuadro de 10 m ocupa más de un píxel y se ve mejor la foto de archivo. */
 export const DETAIL_ZOOM = 14
-export type Imagery = 'auto' | 'recent' | 'archive'
+/** today: foto diaria de la NASA. recent: última pasada de 10 m. archive: la más nítida, de cualquier año. */
+export type Imagery = 'today' | 'recent' | 'archive'
 export const AIRCRAFT_MIN_ZOOM = 5
 // Sin blankTile, Esri manda un cuadro gris donde no tiene detalle y tapa el nivel anterior.
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services'
@@ -36,6 +37,11 @@ export function fillTile(template: string, z: number, x: number, y: number): str
   return template.replace('{z}', `${z}`).replace('{y}', `${y}`).replace('{x}', `${x}`)
 }
 
+/** Foto de todo el mundo en un día, del satélite NOAA-20. Cada píxel mide unos 250 m. */
+export function dailyTiles(date: string): string {
+  return `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`
+}
+
 /** Más lejos se ve el globo completo y basta la foto de archivo. */
 export const CLEAN_MIN_ZOOM = 5
 
@@ -49,7 +55,7 @@ export function sharpTileSize(pixelRatio: number): number {
 }
 export const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
-export const baseStyle = (): StyleSpecification => ({
+export const baseStyle = (dailyDate: string): StyleSpecification => ({
   version: 8,
   projection: { type: 'globe' },
   sources: {
@@ -60,6 +66,13 @@ export const baseStyle = (): StyleSpecification => ({
       // Algunas ciudades llegan a 20. Donde no hay, se mantiene el nivel anterior.
       maxzoom: 20,
       attribution: 'Imágenes de archivo: Esri, Maxar, Earthstar Geographics',
+    },
+    daily: {
+      type: 'raster',
+      tiles: [dailyTiles(dailyDate)],
+      tileSize: sharpTileSize(window.devicePixelRatio),
+      maxzoom: 9,
+      attribution: 'Foto diaria: NASA GIBS, NOAA-20 VIIRS',
     },
     clean: {
       type: 'raster',
@@ -91,7 +104,8 @@ export const baseStyle = (): StyleSpecification => ({
   layers: [
     { id: 'background', type: 'background', paint: { 'background-color': '#24536a' } },
     { id: 'archive', type: 'raster', source: 'archive' },
-    { id: 'clean', type: 'raster', source: 'clean', minzoom: CLEAN_MIN_ZOOM },
+    { id: 'clean', type: 'raster', source: 'clean', minzoom: CLEAN_MIN_ZOOM, layout: { visibility: 'none' } },
+    { id: 'daily', type: 'raster', source: 'daily' },
     {
       id: 'sentinel',
       type: 'raster',

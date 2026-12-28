@@ -24,9 +24,9 @@ Cada cambio en `main` se publica en GitHub Pages cuando están listos estos dos 
 
 - **Nubes**: cinco satélites geoestacionarios, con la antigüedad de la imagen en la leyenda. En Asia, el Índico y Oceanía la imagen es infrarroja, para que también funcione de noche.
 - **Aviones**: aparecen desde el zoom 5. Entre un dato y otro avanzan según su rumbo y velocidad.
-- **Automática**: mosaico mundial sin nubes de 2025 y, desde el zoom 14, la foto de archivo actual, o la anterior si las nubes la tapan. Si ahí la foto está tapada por nubes, sigue con el mosaico. La leyenda dice cuál se está viendo.
-- **Más reciente**: para cada zona, la pasada de Sentinel-2 más nueva que está despejada, a 10 m por cuadro. De cerca se ve suave porque no hay más detalle.
-- **Más nítida**: foto de archivo de Esri. Compara la versión actual con la de 2023 y muestra la que tiene más detalle en la zona, aunque sea más vieja. La leyenda dice su fecha.
+- **Hoy**: foto diaria de todo el mundo de la NASA (NOAA-20 VIIRS), a 250 m por píxel y con las nubes de ese día. Cambia de fecha unas horas después de que el satélite pasa por la zona.
+- **Más reciente**: de lejos, la foto diaria. Desde el zoom 12, la pasada de Sentinel-2 más nueva que está despejada en cada zona, a 10 m por cuadro.
+- **Más nítida**: de lejos, un mosaico sin nubes de 2025. Desde el zoom 14, la versión de la foto de Esri con más detalle, aunque sea vieja. La leyenda dice su fecha.
 - **Celda**: un clic muestra su código, sus coordenadas y cuándo pasó el satélite.
 
 ## Organización
