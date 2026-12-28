@@ -4,9 +4,20 @@ import { sentinelTiles } from '../data/api'
 
 export const SELECTION = '#d81b7a'
 export const SENTINEL_MIN_ZOOM = 12
+/** De cerca, un cuadro de 10 m ocupa muchos píxeles y conviene la foto de archivo. */
+export const DETAIL_ZOOM = 15
+export type Imagery = 'auto' | 'recent' | 'archive'
 export const AIRCRAFT_MIN_ZOOM = 5
 // Sin blankTile, Esri manda un cuadro gris donde no tiene detalle y tapa el nivel anterior.
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services'
+/**
+ * Tamaño con el que se dibuja cada tesela. MapLibre redondea el nivel de detalle
+ * y no mira la densidad de la pantalla. Con teselas más pequeñas pide un nivel
+ * más fino y la foto no se estira.
+ */
+export function sharpTileSize(pixelRatio: number): number {
+  return pixelRatio >= 1.5 ? 128 : 181
+}
 export const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
 export const baseStyle = (): StyleSpecification => ({
@@ -16,8 +27,9 @@ export const baseStyle = (): StyleSpecification => ({
     archive: {
       type: 'raster',
       tiles: [`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false`],
-      tileSize: 256,
-      maxzoom: 19,
+      tileSize: sharpTileSize(window.devicePixelRatio),
+      // Algunas ciudades llegan a 20. Donde no hay, se mantiene el nivel anterior.
+      maxzoom: 20,
       attribution: 'Imágenes de archivo: Esri, Maxar, Earthstar Geographics',
     },
     sentinel: {
@@ -46,8 +58,7 @@ export const baseStyle = (): StyleSpecification => ({
       type: 'raster',
       source: 'sentinel',
       minzoom: SENTINEL_MIN_ZOOM,
-      // Sin suavizado: de cerca, cada cuadro de la imagen son 100 m² reales.
-      paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 200 },
+      paint: { 'raster-resampling': 'linear', 'raster-fade-duration': 200 },
     },
     { id: 'places', type: 'raster', source: 'places' },
     {

@@ -19,7 +19,8 @@ Para publicar, define `VITE_API_URL` con la dirección del backend y ejecuta `np
 
 - **Nubes**: tres satélites geoestacionarios, con la antigüedad de la imagen en la leyenda. En Asia y Oceanía la imagen es infrarroja, para que también funcione de noche.
 - **Aviones**: aparecen desde el zoom 5. Entre un dato y otro avanzan según su rumbo y velocidad.
-- **Más reciente**: última pasada de Sentinel-2, a 10 m por cuadro.
+- **Automática**: usa la última pasada y, desde el zoom 15, la foto de archivo. La leyenda dice cuál se está viendo.
+- **Más reciente**: última pasada de Sentinel-2, a 10 m por cuadro. De cerca se ve suave porque no hay más detalle.
 - **Más nítida**: foto de archivo de Esri, con más detalle y sin fecha reciente.
 - **Celda**: un clic muestra su código, sus coordenadas y cuándo pasó el satélite.
 
