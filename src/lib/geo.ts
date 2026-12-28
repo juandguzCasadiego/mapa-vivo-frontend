@@ -52,3 +52,15 @@ export function parseCoordinates(text: string): { lat: number; lon: number } | n
   const lon = Number(match[2])
   return Math.abs(lat) <= 85 && Math.abs(lon) <= 180 ? { lat, lon } : null
 }
+
+const STEPS = [30, 10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0002, 0.0001]
+
+/** Valores redondos entre dos coordenadas, sin pasar de la cantidad pedida. */
+export function ticks(from: number, to: number, max: number): { values: number[]; decimals: number } {
+  const span = to - from
+  const step = STEPS.findLast((s) => span / s <= max) ?? STEPS[0]!
+  const decimals = Math.max(0, Math.ceil(-Math.log10(step)))
+  const values: number[] = []
+  for (let i = Math.ceil(from / step); i * step <= to; i++) values.push(Number((i * step).toFixed(6)))
+  return { values, decimals }
+}
