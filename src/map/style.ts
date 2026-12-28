@@ -36,6 +36,7 @@ export const baseStyle = (): StyleSpecification => ({
     },
     grid: { type: 'geojson', data: EMPTY },
     cell: { type: 'geojson', data: EMPTY },
+    aircraft: { type: 'geojson', data: EMPTY, attribution: 'Aviones: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>' },
   },
   layers: [
     { id: 'background', type: 'background', paint: { 'background-color': '#24536a' } },
@@ -58,5 +59,25 @@ export const baseStyle = (): StyleSpecification => ({
     { id: 'cell-fill', type: 'fill', source: 'cell', paint: { 'fill-color': SELECTION, 'fill-opacity': 0.12 } },
     { id: 'cell-halo', type: 'line', source: 'cell', paint: { 'line-color': '#ffffff', 'line-width': 5 } },
     { id: 'cell-line', type: 'line', source: 'cell', paint: { 'line-color': SELECTION, 'line-width': 2.5 } },
+    {
+      id: 'aircraft',
+      type: 'symbol',
+      source: 'aircraft',
+      minzoom: AIRCRAFT_MIN_ZOOM,
+      layout: {
+        'icon-image': 'plane',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.45, 10, 0.8],
+        'icon-rotate': ['get', 'heading'],
+        'icon-rotation-alignment': 'map',
+        'icon-allow-overlap': true,
+        'text-field': ['step', ['zoom'], '', 8, ['get', 'label']],
+        'text-font': ['Overpass Variable'],
+        'text-size': 12,
+        'text-offset': [0, 1.3],
+        'text-anchor': 'top',
+        'text-optional': true,
+      },
+      paint: { 'text-color': '#ffffff', 'text-halo-color': '#16384a', 'text-halo-width': 1.4 },
+    },
   ],
 })
