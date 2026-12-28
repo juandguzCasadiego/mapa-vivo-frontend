@@ -34,3 +34,42 @@ function Imagery({ scene, now }: { scene: Scene | null; now: number }) {
     </>
   )
 }
+
+export function CellPanel({ cell, scene, size, loading, error, now, onSize, onClose }: Props) {
+  return (
+    <section className="cell-panel" aria-label="Celda seleccionada" aria-busy={loading}>
+      <header>
+        <h2>{cell?.id ?? 'Buscando celda'}</h2>
+        <button type="button" className="close" onClick={onClose} aria-label="Cerrar">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 3l10 10M13 3L3 13" />
+          </svg>
+        </button>
+      </header>
+      <div className="switch" role="group" aria-label="Tamaño de la celda">
+        {SIZES.map(({ value, label }) => (
+          <button key={value} type="button" aria-pressed={size === value} onClick={() => onSize(value)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {error && <p className="problem" role="alert">{error}</p>}
+      {loading && !error && <p>Buscando la última imagen de este punto.</p>}
+      {!loading && !error && cell && (
+        <>
+          <Imagery scene={scene} now={now} />
+          <dl>
+            <dt>Lado</dt>
+            <dd>{cell.size} m</dd>
+            <dt>Centro</dt>
+            <dd>
+              {latitude(cell.center[1])}
+              <br />
+              {longitude(cell.center[0])}
+            </dd>
+          </dl>
+        </>
+      )}
+    </section>
+  )
+}
