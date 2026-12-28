@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { archiveTile } from '../map/style'
 
-/** Con más parte clara que esto, la foto se considera tapada. */
-const CLOUDY = 0.4
+/** Con más parte clara que esto, la foto se considera tapada. En las ciudades medidas llega a 0,16. */
+const CLOUDY = 0.25
 const MAX_LEVEL = 17
 
 /** Parte de la imagen que es blanca o gris clara, de 0 a 1. */
