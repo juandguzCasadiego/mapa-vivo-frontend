@@ -48,3 +48,33 @@ small {
 .problem {
   color: var(--magenta);
 }
+
+/* Hoja */
+.sheet {
+  display: grid;
+  height: 100dvh;
+  grid-template: var(--collar) minmax(0, 1fr) auto / var(--collar) minmax(0, 1fr) 10px;
+}
+
+.stage {
+  grid-area: 2 / 2;
+  position: relative;
+  border: 1.5px solid var(--ink);
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  background: #0b1f2b;
+}
+
+.map-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: #fff;
+}
