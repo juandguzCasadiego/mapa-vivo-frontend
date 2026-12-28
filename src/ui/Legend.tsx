@@ -28,3 +28,54 @@ function LayerToggle({ name, on, status, problem, onChange }: Toggle & { name: s
     </label>
   )
 }
+
+export function Legend({ recent, onRecent, imageryStatus, clouds, aircraft, onGoTo }: Props) {
+  const [text, setText] = useState('')
+  const [invalid, setInvalid] = useState(false)
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    const point = parseCoordinates(text)
+    setInvalid(!point)
+    if (point) onGoTo(point.lon, point.lat)
+  }
+
+  return (
+    <footer className="legend">
+      <h1>Mapa Vivo</h1>
+      <form onSubmit={submit} noValidate>
+        <label htmlFor="coordinates">Latitud y longitud</label>
+        <div className="field">
+          <input
+            id="coordinates"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder="4.7110, -74.0721"
+            autoComplete="off"
+            aria-invalid={invalid}
+            aria-describedby={invalid ? 'coordinates-help' : undefined}
+          />
+          <button type="submit">Ir</button>
+        </div>
+        {invalid && (
+          <small id="coordinates-help" className="problem" role="alert">
+            Escribe dos números, por ejemplo 4.7110, -74.0721
+          </small>
+        )}
+      </form>
+      <div className="imagery">
+        <div className="switch" role="group" aria-label="Imagen del suelo">
+          <button type="button" aria-pressed={recent} onClick={() => onRecent(true)}>
+            Más reciente
+          </button>
+          <button type="button" aria-pressed={!recent} onClick={() => onRecent(false)}>
+            Más nítida
+          </button>
+        </div>
+        <small>{imageryStatus}</small>
+      </div>
+      <LayerToggle name="Nubes" {...clouds} />
+      <LayerToggle name="Aviones" {...aircraft} />
+    </footer>
+  )
+}
