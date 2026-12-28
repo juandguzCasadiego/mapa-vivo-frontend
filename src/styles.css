@@ -114,3 +114,109 @@ small {
   border-top: 1.5px solid var(--ink);
   writing-mode: vertical-rl;
 }
+
+/* Leyenda */
+.legend {
+  grid-area: 3 / 1 / 4 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 36px;
+  padding: 14px var(--collar) 14px;
+}
+
+.legend h1 {
+  margin: 0 auto 0 0;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.legend form > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.field {
+  display: flex;
+}
+
+.field input {
+  width: 190px;
+  height: 38px;
+  padding: 2px 10px 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.field input::placeholder {
+  color: var(--ink-soft);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--magenta);
+}
+
+.field button {
+  height: 38px;
+  padding: 2px 16px 0;
+  border: 0;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+
+.legend form small,
+.imagery small {
+  display: block;
+  margin-top: 4px;
+}
+
+.switch {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+}
+
+.switch button {
+  height: 35px;
+  padding: 2px 14px 0;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+}
+
+.switch button:hover {
+  background: var(--water);
+}
+
+.switch button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.layer {
+  display: flex;
+  gap: 10px;
+  min-width: 170px;
+  max-width: 230px;
+  cursor: pointer;
+}
+
+.layer input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--ink);
+}
+
+.layer strong,
+.layer small {
+  display: block;
+}
