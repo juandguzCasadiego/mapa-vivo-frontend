@@ -54,3 +54,16 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   }
   return (await response.json()) as T
 }
+
+export function fetchCell(lon: number, lat: number, size: CellSize, signal: AbortSignal) {
+  return get<{ cell: Cell; scene: Scene | null }>(`/api/cells?lon=${lon}&lat=${lat}&size=${size}`, signal)
+}
+
+export function fetchGrid(bounds: [number, number, number, number], size: CellSize, signal: AbortSignal) {
+  const [west, south, east, north] = bounds
+  return get<MultiLineString>(`/api/grid?west=${west}&south=${south}&east=${east}&north=${north}&size=${size}`, signal)
+}
+
+export async function fetchClouds(signal: AbortSignal): Promise<CloudLayer[]> {
+  return (await get<{ layers: CloudLayer[] }>('/api/clouds', signal)).layers
+}
