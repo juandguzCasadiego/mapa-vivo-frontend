@@ -306,3 +306,22 @@ small {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* Controles de MapLibre */
+.map .maplibregl-ctrl-group {
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--paper);
+}
+
+.map .maplibregl-ctrl-group button {
+  width: 36px;
+  height: 36px;
+}
+
+.map .maplibregl-ctrl-scale {
+  border-color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 12px/1.5 'Overpass Variable', sans-serif;
+}
