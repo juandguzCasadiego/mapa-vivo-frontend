@@ -32,16 +32,13 @@ export function measurePhoto(data: Uint8ClampedArray, width: number): PhotoQuali
   return { pale: pale / (width * height), detail: inner ? detail / inner : 0 }
 }
 
-/** "recent" usa la más nueva sin nubes. "detail" acepta una más vieja si es mucho más nítida. */
-export type PhotoPriority = 'recent' | 'detail'
-
-/** Elige una versión. Van de la más nueva a la más vieja. Devuelve null si todas están tapadas. */
-export function bestPhoto(options: (PhotoQuality | null)[], priority: PhotoPriority): number | null {
+/** Elige la versión más nítida. Van de la más nueva a la más vieja. Devuelve null si todas están tapadas. */
+export function bestPhoto(options: (PhotoQuality | null)[]): number | null {
   let best: number | null = null
   options.forEach((option, index) => {
     if (!option || option.pale > CLOUDY) return
     const current = best === null ? null : options[best]!
-    if (!current || (priority === 'detail' && option.detail > current.detail * CLEARLY_BETTER)) best = index
+    if (!current || option.detail > current.detail * CLEARLY_BETTER) best = index
   })
   return best
 }
