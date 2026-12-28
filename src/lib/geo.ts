@@ -1,0 +1,31 @@
+import type { FeatureCollection, Point } from 'geojson'
+import type { Aircraft } from '../data/api'
+
+const EARTH_RADIUS_M = 6_371_000
+const RAD = Math.PI / 180
+/** Tras este tiempo sin datos el avión se queda quieto en vez de inventar su ruta. */
+const MAX_PROJECTION_S = 60
+
+/** Posición estimada según rumbo y velocidad, para que el avión avance entre lotes. */
+export function advance(plane: Aircraft, seconds: number): [number, number] {
+  if (!plane.speed || plane.heading === null || plane.altitude === 0) return [plane.lon, plane.lat]
+  const distance = (plane.speed / 3.6) * Math.min(Math.max(seconds, 0), MAX_PROJECTION_S)
+  const dLat = (distance * Math.cos(plane.heading * RAD)) / EARTH_RADIUS_M / RAD
+  const dLon = (distance * Math.sin(plane.heading * RAD)) / (EARTH_RADIUS_M * Math.cos(plane.lat * RAD)) / RAD
+  return [plane.lon + dLon, plane.lat + dLat]
+}
+
+export function aircraftCollection(items: Aircraft[], receivedAt: number, now: number): FeatureCollection<Point> {
+  const elapsed = (now - receivedAt) / 1000
+  return {
+    type: 'FeatureCollection',
+    features: items.map((plane) => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: advance(plane, plane.age + elapsed) },
+      properties: {
+        label: plane.callsign ?? plane.id.toUpperCase(),
+        heading: plane.heading ?? 0,
+      },
+    })),
+  }
+}
