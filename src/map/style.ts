@@ -34,6 +34,8 @@ export const baseStyle = (): StyleSpecification => ({
       tileSize: 256,
       maxzoom: 19,
     },
+    grid: { type: 'geojson', data: EMPTY },
+    cell: { type: 'geojson', data: EMPTY },
   },
   layers: [
     { id: 'background', type: 'background', paint: { 'background-color': '#24536a' } },
@@ -47,5 +49,14 @@ export const baseStyle = (): StyleSpecification => ({
       paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 200 },
     },
     { id: 'places', type: 'raster', source: 'places' },
+    {
+      id: 'grid',
+      type: 'line',
+      source: 'grid',
+      paint: { 'line-color': '#ffffff', 'line-opacity': 0.45, 'line-width': 0.8 },
+    },
+    { id: 'cell-fill', type: 'fill', source: 'cell', paint: { 'fill-color': SELECTION, 'fill-opacity': 0.12 } },
+    { id: 'cell-halo', type: 'line', source: 'cell', paint: { 'line-color': '#ffffff', 'line-width': 5 } },
+    { id: 'cell-line', type: 'line', source: 'cell', paint: { 'line-color': SELECTION, 'line-width': 2.5 } },
   ],
 })
