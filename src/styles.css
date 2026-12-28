@@ -1,0 +1,372 @@
+:root {
+  --paper: #e9f1f2;
+  --ink: #16384a;
+  --ink-soft: #47687a;
+  --line: #9cb9c4;
+  --water: #c9dfe5;
+  --magenta: #b01764;
+  --collar: 26px;
+  font-family: 'Overpass Variable', sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+*,
+*::before {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 2px;
+}
+
+small {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.problem {
+  color: var(--magenta);
+}
+
+/* Hoja */
+.sheet {
+  display: grid;
+  height: 100dvh;
+  grid-template: var(--collar) minmax(0, 1fr) auto / var(--collar) minmax(0, 1fr) 10px;
+}
+
+.stage {
+  grid-area: 2 / 2;
+  position: relative;
+  border: 1.5px solid var(--ink);
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  background: #0b1f2b;
+}
+
+.map-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: #fff;
+}
+
+/* Marco con coordenadas */
+.collar {
+  position: relative;
+  overflow: hidden;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.collar-top {
+  grid-area: 1 / 2;
+}
+
+.collar-left {
+  grid-area: 2 / 1;
+}
+
+.collar span {
+  position: absolute;
+  white-space: nowrap;
+}
+
+.collar-top span {
+  bottom: 0;
+  height: 100%;
+  padding: 3px 0 0 5px;
+  border-left: 1.5px solid var(--ink);
+}
+
+.collar-left span {
+  right: 0;
+  width: 100%;
+  padding: 5px 0 0;
+  border-top: 1.5px solid var(--ink);
+  writing-mode: vertical-rl;
+}
+
+/* Leyenda */
+.legend {
+  grid-area: 3 / 1 / 4 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 36px;
+  padding: 14px var(--collar) 14px;
+}
+
+.legend h1 {
+  margin: 0 auto 0 0;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.legend form > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.field {
+  display: flex;
+}
+
+.field input {
+  width: 190px;
+  height: 38px;
+  padding: 2px 10px 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.field input::placeholder {
+  color: var(--ink-soft);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--magenta);
+}
+
+.field button {
+  height: 38px;
+  padding: 2px 16px 0;
+  border: 0;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+
+.legend form small,
+.imagery small {
+  display: block;
+  margin-top: 4px;
+}
+
+.switch {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+}
+
+.switch button {
+  height: 35px;
+  padding: 2px 14px 0;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+}
+
+.switch button:hover {
+  background: var(--water);
+}
+
+.switch button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.layer {
+  display: flex;
+  gap: 10px;
+  min-width: 170px;
+  max-width: 230px;
+  cursor: pointer;
+}
+
+.layer input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--ink);
+}
+
+.layer strong,
+.layer small {
+  display: block;
+}
+
+/* Celda seleccionada */
+.cell-panel {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  right: 14px;
+  width: 300px;
+  max-height: calc(100% - 60px);
+  overflow: auto;
+  padding: 16px 18px 18px;
+  background: var(--paper);
+  border-top: 5px solid var(--magenta);
+}
+
+.cell-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.cell-panel h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 750;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-panel p {
+  margin: 14px 0 0;
+}
+
+.cell-panel .switch {
+  display: flex;
+}
+
+.cell-panel .switch button {
+  flex: 1;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: -8px;
+  border: 0;
+  background: none;
+}
+
+.close svg {
+  width: 16px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.captured {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.captured span {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.cell-panel dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  margin: 14px 0 0;
+}
+
+.cell-panel dt {
+  color: var(--ink-soft);
+}
+
+.cell-panel dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Controles de MapLibre */
+.map .maplibregl-ctrl-group {
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--paper);
+}
+
+.map .maplibregl-ctrl-group button {
+  width: 36px;
+  height: 36px;
+}
+
+.map .maplibregl-ctrl-scale {
+  border-color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 12px/1.5 'Overpass Variable', sans-serif;
+}
+
+@media (max-width: 720px) {
+  .sheet {
+    --collar: 22px;
+  }
+
+  .legend {
+    gap: 10px 16px;
+    padding: 10px 12px 12px;
+  }
+
+  .legend h1 {
+    font-size: 24px;
+  }
+
+  .field input {
+    width: 150px;
+  }
+
+  .imagery {
+    width: 100%;
+  }
+
+  .imagery .switch {
+    display: flex;
+  }
+
+  .imagery .switch button {
+    flex: 1;
+  }
+
+  .layer {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cell-panel {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 60%;
+  }
+}
