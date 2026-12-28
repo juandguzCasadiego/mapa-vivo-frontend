@@ -4,8 +4,8 @@ import { sentinelTiles } from '../data/api'
 
 export const SELECTION = '#d81b7a'
 export const SENTINEL_MIN_ZOOM = 12
-/** De cerca, un cuadro de 10 m ocupa muchos píxeles y conviene la foto de archivo. */
-export const DETAIL_ZOOM = 15
+/** Desde aquí un cuadro de 10 m ocupa más de un píxel y se ve mejor la foto de archivo. */
+export const DETAIL_ZOOM = 14
 export type Imagery = 'auto' | 'recent' | 'archive'
 export const AIRCRAFT_MIN_ZOOM = 5
 // Sin blankTile, Esri manda un cuadro gris donde no tiene detalle y tapa el nivel anterior.
@@ -35,9 +35,10 @@ export const baseStyle = (): StyleSpecification => ({
     sentinel: {
       type: 'raster',
       tiles: [sentinelTiles()],
-      tileSize: 256,
+      // Vienen de 512 píxeles. En el nivel 14 ya superan los 10 m del satélite.
+      tileSize: 512,
       minzoom: 11,
-      maxzoom: 15,
+      maxzoom: 14,
       attribution: 'Contiene datos modificados de Copernicus Sentinel',
     },
     places: {
