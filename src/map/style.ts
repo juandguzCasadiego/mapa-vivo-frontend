@@ -20,6 +20,14 @@ export const baseStyle = (): StyleSpecification => ({
       maxzoom: 19,
       attribution: 'Imágenes de archivo: Esri, Maxar, Earthstar Geographics',
     },
+    sentinel: {
+      type: 'raster',
+      tiles: [sentinelTiles()],
+      tileSize: 256,
+      minzoom: 11,
+      maxzoom: 15,
+      attribution: 'Contiene datos modificados de Copernicus Sentinel',
+    },
     places: {
       type: 'raster',
       tiles: [`${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`],
@@ -30,6 +38,14 @@ export const baseStyle = (): StyleSpecification => ({
   layers: [
     { id: 'background', type: 'background', paint: { 'background-color': '#24536a' } },
     { id: 'archive', type: 'raster', source: 'archive' },
+    {
+      id: 'sentinel',
+      type: 'raster',
+      source: 'sentinel',
+      minzoom: SENTINEL_MIN_ZOOM,
+      // Sin suavizado: de cerca, cada cuadro de la imagen son 100 m² reales.
+      paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 200 },
+    },
     { id: 'places', type: 'raster', source: 'places' },
   ],
 })
