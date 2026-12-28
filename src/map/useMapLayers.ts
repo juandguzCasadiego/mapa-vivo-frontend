@@ -87,3 +87,16 @@ export function useGrid(map: MapLibreMap | null, size: CellSize): void {
     }
   }, [map, size])
 }
+
+export function useAircraftLayer(map: MapLibreMap | null, { items, receivedAt }: AircraftState): void {
+  useEffect(() => {
+    if (!map) return
+    const draw = () =>
+      map.getSource<GeoJSONSource>('aircraft')?.setData(aircraftCollection(items, receivedAt, Date.now()))
+    draw()
+    if (items.length === 0) return
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer = setInterval(draw, calm ? 2000 : 200)
+    return () => clearInterval(timer)
+  }, [map, items, receivedAt])
+}
