@@ -46,3 +46,13 @@ export function useCloudLayers(map: MapLibreMap | null, layers: CloudLayer[], vi
     }
   }, [map, layers, visible])
 }
+
+export function useCellOutline(map: MapLibreMap | null, cell: Cell | null): void {
+  useEffect(() => {
+    map?.getSource<GeoJSONSource>('cell')?.setData(
+      cell
+        ? { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [cell.polygon] } }
+        : EMPTY,
+    )
+  }, [map, cell])
+}
