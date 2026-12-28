@@ -36,3 +36,10 @@ export function covering<T extends { bounds: Bounds }>(layers: T[], [lon, lat]: 
   const wrapped = ((((lon + 180) % 360) + 360) % 360) - 180
   return layers.find(({ bounds: [w, s, e, n] }) => wrapped >= w && wrapped <= e && lat >= s && lat <= n)
 }
+
+export function distanceNm([lon1, lat1]: [number, number], [lon2, lat2]: [number, number]): number {
+  const a =
+    Math.sin(((lat2 - lat1) * RAD) / 2) ** 2 +
+    Math.cos(lat1 * RAD) * Math.cos(lat2 * RAD) * Math.sin(((lon2 - lon1) * RAD) / 2) ** 2
+  return (2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(a)))) / 1852
+}
