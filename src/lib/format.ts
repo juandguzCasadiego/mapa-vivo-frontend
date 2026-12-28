@@ -9,6 +9,20 @@ export function ago(iso: string, now: number): string {
   return relative.format(Math.round(hours / 24), 'day')
 }
 
+interface AircraftSummary {
+  items: unknown[]
+  receivedAt: number
+  error: string | null
+}
+
+/** Mientras haya aviones en pantalla, un fallo se cuenta como retraso y no como error. */
+export function aircraftSummary({ items, receivedAt, error }: AircraftSummary, now: number): string {
+  if (!receivedAt) return error ?? 'Conectando'
+  if (!error) return `${items.length} en esta zona`
+  const seconds = Math.max(0, Math.round((now - receivedAt) / 1000))
+  return seconds < 60 ? 'Datos de hace menos de un minuto' : `Datos de ${ago(new Date(receivedAt).toISOString(), now)}`
+}
+
 export function longDate(iso: string): string {
   return dateTime.format(new Date(iso))
 }

@@ -14,10 +14,18 @@ export interface AircraftState {
   error: string | null
 }
 
-type Message = { type: 'aircraft'; items: Aircraft[] } | { type: 'error'; message: string }
+type Message = { type: 'aircraft'; ageMs?: number; items: Aircraft[] } | { type: 'error'; message: string }
 
 const EMPTY: AircraftState = { items: [], receivedAt: 0, error: null }
 const MAX_RETRY_MS = 30_000
+/** Pasado este tiempo la posición ya no sirve y es mejor no dibujar el avión. */
+const MAX_BATCH_AGE_MS = 3 * 60_000
+
+/** Quita los aviones cuando el último lote es demasiado viejo. */
+export function dropStale(state: AircraftState, now: number): AircraftState {
+  if (state.receivedAt === 0 || now - state.receivedAt <= MAX_BATCH_AGE_MS) return state
+  return { ...EMPTY, error: state.error }
+}
 
 /** Mantiene la conexión abierta mientras haya vista. Con view en null la cierra. */
 export function useAircraft(view: AircraftView | null): AircraftState {
@@ -46,8 +54,9 @@ export function useAircraft(view: AircraftView | null): AircraftState {
       }
       current.onmessage = (event: MessageEvent<string>) => {
         const message = JSON.parse(event.data) as Message
-        if (message.type === 'aircraft') setState({ items: message.items, receivedAt: Date.now(), error: null })
-        else setState((previous) => ({ ...previous, error: message.message }))
+        if (message.type === 'aircraft') {
+          setState({ items: message.items, receivedAt: Date.now() - (message.ageMs ?? 0), error: null })
+        } else setState((previous) => ({ ...previous, error: message.message }))
       }
       current.onclose = () => {
         if (closed) return
