@@ -1,10 +1,10 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CellSize } from './data/api'
-import { useAircraft, type AircraftView } from './data/useAircraft'
+import { dropStale, useAircraft, type AircraftView } from './data/useAircraft'
 import { useCell, type Selection } from './data/useCell'
 import { useClouds } from './data/useClouds'
-import { ago } from './lib/format'
+import { ago, aircraftSummary } from './lib/format'
 import { covering, distanceNm } from './lib/geo'
 import { AIRCRAFT_MIN_ZOOM, DETAIL_ZOOM, SENTINEL_MIN_ZOOM, type Imagery } from './map/style'
 import { useMap } from './map/useMap'
@@ -54,7 +54,8 @@ export function App() {
   const [selection, setSelection] = useState<Selection | null>(null)
 
   const clouds = useClouds(cloudsOn)
-  const aircraft = useAircraft(useMemo(() => aircraftView(settled, aircraftOn), [settled, aircraftOn]))
+  const feed = useAircraft(useMemo(() => aircraftView(settled, aircraftOn), [settled, aircraftOn]))
+  const aircraft = useMemo(() => dropStale(feed, now), [feed, now])
   const cell = useCell(selection, size)
 
   useImagery(map, imagery)
@@ -97,7 +98,7 @@ export function App() {
     ? 'Apagados'
     : zoom < AIRCRAFT_MIN_ZOOM
       ? 'Acerca el mapa para verlos'
-      : (aircraft.error ?? (aircraft.receivedAt ? `${aircraft.items.length} en esta zona` : 'Conectando'))
+      : aircraftSummary(aircraft, now)
   const imageryStatus = imagery === 'archive' || (imagery === 'auto' && zoom >= DETAIL_ZOOM)
     ? 'Foto de archivo, puede tener años'
     : zoom < SENTINEL_MIN_ZOOM
@@ -122,7 +123,7 @@ export function App() {
         aircraft={{
           on: aircraftOn,
           status: aircraftStatus,
-          problem: aircraftOn && zoom >= AIRCRAFT_MIN_ZOOM && !!aircraft.error,
+          problem: aircraftOn && zoom >= AIRCRAFT_MIN_ZOOM && !!aircraft.error && !aircraft.receivedAt,
           onChange: setAircraftOn,
         }}
         onGoTo={(lon, lat) => {
