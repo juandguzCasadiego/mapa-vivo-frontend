@@ -6,6 +6,7 @@ import { useArchivePhoto, type ArchivePhoto } from './data/useArchivePhoto'
 import { useCell, type Selection } from './data/useCell'
 import { useClouds } from './data/useClouds'
 import { ago, aircraftSummary, shortDate } from './lib/format'
+import { latestDailyDate } from './lib/daily'
 import { covering, distanceNm, inView } from './lib/geo'
 import { AIRCRAFT_MIN_ZOOM, CLEAN_MIN_ZOOM, DETAIL_ZOOM, SENTINEL_MIN_ZOOM, type Imagery } from './map/style'
 import { useMap } from './map/useMap'
@@ -42,12 +43,14 @@ function aircraftView(view: Viewport | null, enabled: boolean): AircraftView | n
   return { lon, lat: view.center[1], radiusNm: Math.min(MAX_RADIUS_NM, Math.max(1, radius)) }
 }
 
-function imageryText(imagery: Imagery, zoom: number, { cloudy, date }: ArchivePhoto): string {
-  if (imagery === 'recent') {
-    return zoom < SENTINEL_MIN_ZOOM ? 'Acerca el mapa para ver la última pasada' : 'Pasada reciente más despejada, 10 m'
+function imageryText(imagery: Imagery, zoom: number, { cloudy, date }: ArchivePhoto, dailyDate: string): string {
+  if (imagery !== 'archive') {
+    if (imagery === 'recent' && zoom >= SENTINEL_MIN_ZOOM) return 'Pasada más despejada de los últimos 6 meses, 10 m'
+    const daily = `NASA, ${shortDate(new Date(dailyDate))}, 250 m`
+    return imagery === 'recent' ? `${daily}. Acércate para ver 10 m` : daily
   }
-  if (imagery === 'auto' && cloudy) return 'Aquí la foto nítida tiene nubes. Mosaico de 2025, 10 m'
-  if (imagery === 'auto' && zoom >= CLEAN_MIN_ZOOM && zoom < DETAIL_ZOOM) return 'Mosaico sin nubes de 2025, 10 m'
+  if (cloudy) return 'Aquí la foto nítida tiene nubes. Mosaico de 2025, 10 m'
+  if (zoom >= CLEAN_MIN_ZOOM && zoom < DETAIL_ZOOM) return 'Mosaico sin nubes de 2025, 10 m'
   if (zoom >= DETAIL_ZOOM && date) return `Foto del ${shortDate(date)}`
   return 'Foto de archivo, puede tener años'
 }
@@ -58,7 +61,7 @@ export function App() {
   const { live, settled } = useViewport(map)
   const now = useNow(30_000)
 
-  const [imagery, setImagery] = useState<Imagery>('auto')
+  const [imagery, setImagery] = useState<Imagery>('recent')
   const [cloudsOn, setCloudsOn] = useState(true)
   const [aircraftOn, setAircraftOn] = useState(true)
   const [size, setSize] = useState<CellSize>(50)
@@ -69,10 +72,12 @@ export function App() {
   const aircraft = useMemo(() => dropStale(feed, now), [feed, now])
   const cell = useCell(selection, size)
 
-  const closeUp = imagery !== 'recent' && !!settled && settled.zoom >= DETAIL_ZOOM
-  const photo = useArchivePhoto(closeUp ? settled.center : null, settled?.zoom ?? 0, imagery === 'archive' ? 'detail' : 'recent')
-  useImagery(map, imagery, photo)
-  useCloudLayers(map, clouds.layers, cloudsOn)
+  const closeUp = imagery === 'archive' && !!settled && settled.zoom >= DETAIL_ZOOM
+  const photo = useArchivePhoto(closeUp ? settled.center : null, settled?.zoom ?? 0)
+  const dailyDate = latestDailyDate(settled?.center[0] ?? -60, now)
+  useImagery(map, imagery, photo, dailyDate)
+  // La foto diaria ya trae sus propias nubes.
+  useCloudLayers(map, clouds.layers, cloudsOn && imagery !== 'today')
   useGrid(map, size)
   useCellOutline(map, cell.cell)
   useAircraftLayer(map, aircraft)
@@ -106,13 +111,15 @@ export function App() {
   const cloud = settled ? covering(clouds.layers, settled.center) : undefined
   const cloudStatus = !cloudsOn
     ? 'Apagadas'
+    : imagery === 'today'
+    ? 'Ya salen en la foto del día'
     : (clouds.error ?? (cloud ? `${cloud.name}, ${ago(cloud.capturedAt, now)}` : clouds.layers.length ? 'Sin satélite en esta zona' : 'Cargando'))
   const aircraftStatus = !aircraftOn
     ? 'Apagados'
     : zoom < AIRCRAFT_MIN_ZOOM
       ? 'Acerca el mapa para verlos'
       : aircraftSummary({ ...aircraft, visible: settled ? inView(aircraft.items, settled).length : 0 }, now)
-  const imageryStatus = imageryText(imagery, zoom, photo)
+  const imageryStatus = imageryText(imagery, zoom, photo, dailyDate)
 
   return (
     <div className="sheet">

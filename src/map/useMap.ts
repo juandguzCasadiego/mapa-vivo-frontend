@@ -2,6 +2,7 @@ import { AttributionControl, GeolocateControl, Map as MapLibreMap, NavigationCon
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { latestDailyDate } from '../lib/daily'
 import { baseStyle, planeIcon } from './style'
 
 setWorkerUrl(workerUrl)
@@ -21,7 +22,7 @@ export function useMap(container: RefObject<HTMLDivElement | null>): { map: MapL
     try {
       instance = new MapLibreMap({
         container: container.current!,
-        style: baseStyle(),
+        style: baseStyle(latestDailyDate(-60, Date.now())),
         center: [-60, 12],
         zoom: 2.5,
         maxZoom: 20,

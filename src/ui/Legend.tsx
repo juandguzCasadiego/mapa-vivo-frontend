@@ -3,7 +3,7 @@ import { parseCoordinates } from '../lib/geo'
 import type { Imagery } from '../map/style'
 
 const IMAGERY: { value: Imagery; label: string }[] = [
-  { value: 'auto', label: 'Automática' },
+  { value: 'today', label: 'Hoy' },
   { value: 'recent', label: 'Más reciente' },
   { value: 'archive', label: 'Más nítida' },
 ]
