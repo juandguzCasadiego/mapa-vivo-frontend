@@ -40,3 +40,96 @@ function aircraftView(view: Viewport | null, enabled: boolean): AircraftView | n
   const lon = ((((view.center[0] + 180) % 360) + 360) % 360) - 180
   return { lon, lat: view.center[1], radiusNm: Math.min(MAX_RADIUS_NM, Math.max(1, radius)) }
 }
+
+export function App() {
+  const container = useRef<HTMLDivElement>(null)
+  const { map, error: mapError } = useMap(container)
+  const { live, settled } = useViewport(map)
+  const now = useNow(30_000)
+
+  const [recent, setRecent] = useState(true)
+  const [cloudsOn, setCloudsOn] = useState(true)
+  const [aircraftOn, setAircraftOn] = useState(true)
+  const [size, setSize] = useState<CellSize>(100)
+  const [selection, setSelection] = useState<Selection | null>(null)
+
+  const clouds = useClouds(cloudsOn)
+  const aircraft = useAircraft(useMemo(() => aircraftView(settled, aircraftOn), [settled, aircraftOn]))
+  const cell = useCell(selection, size)
+
+  useImagery(map, recent)
+  useCloudLayers(map, clouds.layers, cloudsOn)
+  useGrid(map, size)
+  useCellOutline(map, cell.cell)
+  useAircraftLayer(map, aircraft)
+
+  const goTo = useCallback(
+    (lon: number, lat: number, zoom: number) => {
+      setSelection({ lon, lat })
+      if (!map) return
+      const far = map.getZoom() < zoom - 2.5
+      if (far || isNarrow()) frame(map, lon, lat, far ? zoom : map.getZoom())
+    },
+    [map],
+  )
+
+  useEffect(() => {
+    if (!map) return
+    const onClick = (event: MapMouseEvent) => {
+      const { lng, lat } = event.lngLat.wrap()
+      goTo(lng, lat, CELL_ZOOM[size])
+    }
+    map.on('click', onClick)
+    return () => void map.off('click', onClick)
+  }, [map, goTo, size])
+
+  const changeSize = (next: CellSize) => {
+    setSize(next)
+    if (map && selection) frame(map, selection.lon, selection.lat, CELL_ZOOM[next])
+  }
+
+  const zoom = settled?.zoom ?? 0
+  const cloud = settled ? covering(clouds.layers, settled.center) : undefined
+  const cloudStatus = !cloudsOn
+    ? 'Apagadas'
+    : (clouds.error ?? (cloud ? `${cloud.name}, ${ago(cloud.capturedAt, now)}` : clouds.layers.length ? 'Sin satélite en esta zona' : 'Cargando'))
+  const aircraftStatus = !aircraftOn
+    ? 'Apagados'
+    : zoom < AIRCRAFT_MIN_ZOOM
+      ? 'Acerca el mapa para verlos'
+      : (aircraft.error ?? (aircraft.receivedAt ? `${aircraft.items.length} en esta zona` : 'Conectando'))
+  const imageryStatus = !recent
+    ? 'Foto de archivo, puede tener años'
+    : zoom < SENTINEL_MIN_ZOOM
+      ? 'Acerca el mapa para ver la última pasada'
+      : 'Última pasada, 10 m por cuadro'
+
+  return (
+    <div className="sheet">
+      <Collar map={map} view={live} />
+      <main className="stage">
+        <div ref={container} className="map" />
+        {mapError && <p className="map-error" role="alert">{mapError}</p>}
+        {selection && (
+          <CellPanel {...cell} size={size} now={now} onSize={changeSize} onClose={() => setSelection(null)} />
+        )}
+      </main>
+      <Legend
+        recent={recent}
+        onRecent={setRecent}
+        imageryStatus={imageryStatus}
+        clouds={{ on: cloudsOn, status: cloudStatus, problem: cloudsOn && !!clouds.error, onChange: setCloudsOn }}
+        aircraft={{
+          on: aircraftOn,
+          status: aircraftStatus,
+          problem: aircraftOn && zoom >= AIRCRAFT_MIN_ZOOM && !!aircraft.error,
+          onChange: setAircraftOn,
+        }}
+        onGoTo={(lon, lat) => {
+          setSelection({ lon, lat })
+          if (map) frame(map, lon, lat, CELL_ZOOM[size])
+        }}
+      />
+    </div>
+  )
+}
