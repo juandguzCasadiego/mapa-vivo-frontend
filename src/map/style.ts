@@ -10,6 +10,15 @@ export type Imagery = 'auto' | 'recent' | 'archive'
 export const AIRCRAFT_MIN_ZOOM = 5
 // Sin blankTile, Esri manda un cuadro gris donde no tiene detalle y tapa el nivel anterior.
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services'
+const ARCHIVE = `${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false`
+
+export function archiveTile(z: number, x: number, y: number): string {
+  return ARCHIVE.replace('{z}', `${z}`).replace('{y}', `${y}`).replace('{x}', `${x}`)
+}
+
+/** Más lejos se ve el globo completo y basta la foto de archivo. */
+export const CLEAN_MIN_ZOOM = 5
+
 /**
  * Tamaño con el que se dibuja cada tesela. MapLibre redondea el nivel de detalle
  * y no mira la densidad de la pantalla. Con teselas más pequeñas pide un nivel
@@ -26,11 +35,19 @@ export const baseStyle = (): StyleSpecification => ({
   sources: {
     archive: {
       type: 'raster',
-      tiles: [`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false`],
+      tiles: [ARCHIVE],
       tileSize: sharpTileSize(window.devicePixelRatio),
       // Algunas ciudades llegan a 20. Donde no hay, se mantiene el nivel anterior.
       maxzoom: 20,
       attribution: 'Imágenes de archivo: Esri, Maxar, Earthstar Geographics',
+    },
+    clean: {
+      type: 'raster',
+      tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg'],
+      tileSize: sharpTileSize(window.devicePixelRatio),
+      maxzoom: 14,
+      attribution:
+        '<a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025)',
     },
     sentinel: {
       type: 'raster',
@@ -54,6 +71,7 @@ export const baseStyle = (): StyleSpecification => ({
   layers: [
     { id: 'background', type: 'background', paint: { 'background-color': '#24536a' } },
     { id: 'archive', type: 'raster', source: 'archive' },
+    { id: 'clean', type: 'raster', source: 'clean', minzoom: CLEAN_MIN_ZOOM },
     {
       id: 'sentinel',
       type: 'raster',

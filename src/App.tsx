@@ -2,11 +2,12 @@ import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CellSize } from './data/api'
 import { dropStale, useAircraft, type AircraftView } from './data/useAircraft'
+import { useArchiveClouds } from './data/useArchiveClouds'
 import { useCell, type Selection } from './data/useCell'
 import { useClouds } from './data/useClouds'
 import { ago, aircraftSummary } from './lib/format'
 import { covering, distanceNm, inView } from './lib/geo'
-import { AIRCRAFT_MIN_ZOOM, DETAIL_ZOOM, SENTINEL_MIN_ZOOM, type Imagery } from './map/style'
+import { AIRCRAFT_MIN_ZOOM, CLEAN_MIN_ZOOM, DETAIL_ZOOM, SENTINEL_MIN_ZOOM, type Imagery } from './map/style'
 import { useMap } from './map/useMap'
 import { useAircraftLayer, useCellOutline, useCloudLayers, useGrid, useImagery } from './map/useMapLayers'
 import { useViewport, type Viewport } from './map/useViewport'
@@ -41,6 +42,15 @@ function aircraftView(view: Viewport | null, enabled: boolean): AircraftView | n
   return { lon, lat: view.center[1], radiusNm: Math.min(MAX_RADIUS_NM, Math.max(1, radius)) }
 }
 
+function imageryText(imagery: Imagery, zoom: number, archiveCloudy: boolean): string {
+  if (imagery === 'recent') {
+    return zoom < SENTINEL_MIN_ZOOM ? 'Acerca el mapa para ver la última pasada' : 'Pasada reciente más despejada, 10 m'
+  }
+  if (imagery === 'auto' && archiveCloudy) return 'Aquí la foto nítida tiene nubes. Mosaico de 2025, 10 m'
+  if (imagery === 'auto' && zoom >= CLEAN_MIN_ZOOM && zoom < DETAIL_ZOOM) return 'Mosaico sin nubes de 2025, 10 m'
+  return 'Foto de archivo, puede tener años'
+}
+
 export function App() {
   const container = useRef<HTMLDivElement>(null)
   const { map, error: mapError } = useMap(container)
@@ -58,7 +68,9 @@ export function App() {
   const aircraft = useMemo(() => dropStale(feed, now), [feed, now])
   const cell = useCell(selection, size)
 
-  useImagery(map, imagery)
+  const closeUp = imagery === 'auto' && !!settled && settled.zoom >= DETAIL_ZOOM
+  const archiveCloudy = useArchiveClouds(closeUp ? settled.center : null, settled?.zoom ?? 0)
+  useImagery(map, imagery, archiveCloudy)
   useCloudLayers(map, clouds.layers, cloudsOn)
   useGrid(map, size)
   useCellOutline(map, cell.cell)
@@ -99,11 +111,7 @@ export function App() {
     : zoom < AIRCRAFT_MIN_ZOOM
       ? 'Acerca el mapa para verlos'
       : aircraftSummary({ ...aircraft, visible: settled ? inView(aircraft.items, settled).length : 0 }, now)
-  const imageryStatus = imagery === 'archive' || (imagery === 'auto' && zoom >= DETAIL_ZOOM)
-    ? 'Foto de archivo, puede tener años'
-    : zoom < SENTINEL_MIN_ZOOM
-      ? 'Acerca el mapa para ver la última pasada'
-      : 'Últimas pasadas sin nubes, 10 m por cuadro'
+  const imageryStatus = imageryText(imagery, zoom, archiveCloudy)
 
   return (
     <div className="sheet">
