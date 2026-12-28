@@ -1,6 +1,6 @@
 # Mapa Vivo: frontend
 
-Mapa global en vivo. Empieza como un globo con las nubes de hace unos minutos y llega hasta una celda de una hectárea o de 100 m².
+Mapa global en vivo. Empieza como un globo con las nubes de hace unos minutos y llega hasta una celda de una hectárea, de 50 × 50 m o de 100 m².
 
 ## Uso
 
