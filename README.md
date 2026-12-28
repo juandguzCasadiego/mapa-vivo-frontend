@@ -24,8 +24,8 @@ Cada cambio en `main` se publica en GitHub Pages cuando están listos estos dos 
 
 - **Nubes**: cinco satélites geoestacionarios, con la antigüedad de la imagen en la leyenda. En Asia, el Índico y Oceanía la imagen es infrarroja, para que también funcione de noche.
 - **Aviones**: aparecen desde el zoom 5. Entre un dato y otro avanzan según su rumbo y velocidad.
-- **Automática**: usa la última pasada y, desde el zoom 14, la foto de archivo. La leyenda dice cuál se está viendo.
-- **Más reciente**: última pasada de Sentinel-2, a 10 m por cuadro. Donde había nubes se usa una pasada anterior. De cerca se ve suave porque no hay más detalle.
+- **Automática**: mosaico mundial sin nubes de 2025 y, desde el zoom 14, la foto de archivo. Si ahí la foto está tapada por nubes, sigue con el mosaico. La leyenda dice cuál se está viendo.
+- **Más reciente**: para cada zona, la pasada de Sentinel-2 más nueva que está despejada, a 10 m por cuadro. De cerca se ve suave porque no hay más detalle.
 - **Más nítida**: foto de archivo de Esri, con más detalle y sin fecha reciente.
 - **Celda**: un clic muestra su código, sus coordenadas y cuándo pasó el satélite.
 
@@ -40,7 +40,7 @@ src/lib    cálculos y textos
 
 ## Condiciones de las fuentes
 
-adsb.fi solo admite uso personal no comercial y exige citarlo con enlace. Las imágenes de Esri tienen sus propias condiciones. Hay que revisar ambas antes de un uso comercial.
+adsb.fi solo admite uso personal no comercial y exige citarlo con enlace. El mosaico EOxCloudless es CC BY-NC-SA 4.0, solo para uso no comercial y con su cita visible. Las imágenes de Esri tienen sus propias condiciones. Hay que revisarlas todas antes de un uso comercial.
 
 ## Ramas
 

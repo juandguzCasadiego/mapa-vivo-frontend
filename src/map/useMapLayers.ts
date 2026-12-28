@@ -3,17 +3,19 @@ import { useEffect } from 'react'
 import { fetchGrid, type Cell, type CellSize, type CloudLayer } from '../data/api'
 import type { AircraftState } from '../data/useAircraft'
 import { aircraftCollection } from '../lib/geo'
-import { DETAIL_ZOOM, EMPTY, SENTINEL_MIN_ZOOM, sharpTileSize, type Imagery } from './style'
+import { CLEAN_MIN_ZOOM, DETAIL_ZOOM, EMPTY, sharpTileSize, type Imagery } from './style'
 
 const GRID_MIN_ZOOM: Record<CellSize, number> = { 100: 14, 10: 17.5 }
 
-export function useImagery(map: MapLibreMap | null, imagery: Imagery): void {
+export function useImagery(map: MapLibreMap | null, imagery: Imagery, archiveCloudy: boolean): void {
   useEffect(() => {
     if (!map) return
-    map.setLayoutProperty('sentinel', 'visibility', imagery === 'archive' ? 'none' : 'visible')
-    // En automático no se piden pasadas donde la foto de archivo ya las reemplaza.
-    map.setLayerZoomRange('sentinel', SENTINEL_MIN_ZOOM, imagery === 'auto' ? DETAIL_ZOOM : 24)
-  }, [map, imagery])
+    map.setLayoutProperty('sentinel', 'visibility', imagery === 'recent' ? 'visible' : 'none')
+    map.setLayoutProperty('clean', 'visibility', imagery === 'archive' ? 'none' : 'visible')
+    // De cerca manda la foto nítida, salvo que ahí esté tapada por nubes.
+    const toDetail = imagery === 'auto' && !archiveCloudy
+    map.setLayerZoomRange('clean', CLEAN_MIN_ZOOM, toDetail ? DETAIL_ZOOM : 24)
+  }, [map, imagery, archiveCloudy])
 }
 
 export function useCloudLayers(map: MapLibreMap | null, layers: CloudLayer[], visible: boolean): void {
