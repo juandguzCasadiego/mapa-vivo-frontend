@@ -43,3 +43,12 @@ export function distanceNm([lon1, lat1]: [number, number], [lon2, lat2]: [number
     Math.cos(lat1 * RAD) * Math.cos(lat2 * RAD) * Math.sin(((lon2 - lon1) * RAD) / 2) ** 2
   return (2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(a)))) / 1852
 }
+
+/** Lee "4.711, -74.072" o "4.711 -74.072". Primero la latitud, como en Google Maps. */
+export function parseCoordinates(text: string): { lat: number; lon: number } | null {
+  const match = /^\s*(-?\d+(?:\.\d+)?)\s*°?\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*°?\s*$/.exec(text)
+  if (!match) return null
+  const lat = Number(match[1])
+  const lon = Number(match[2])
+  return Math.abs(lat) <= 85 && Math.abs(lon) <= 180 ? { lat, lon } : null
+}
