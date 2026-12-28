@@ -13,7 +13,12 @@ npm run dev
 
 Abre `http://localhost:5173`. La dirección guarda la posición, así que se puede compartir.
 
-Para publicar, define `VITE_API_URL` con la dirección del backend y ejecuta `npm run build`.
+## Publicar
+
+Cada cambio en `main` se publica en GitHub Pages cuando están listos estos dos ajustes del repositorio:
+
+1. En Settings > Pages, la fuente es GitHub Actions.
+2. En Settings > Secrets and variables > Actions > Variables, `VITE_API_URL` tiene la dirección del backend.
 
 ## Qué se ve
 
