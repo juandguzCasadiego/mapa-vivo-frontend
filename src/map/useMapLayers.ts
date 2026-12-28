@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { fetchGrid, type Cell, type CellSize, type CloudLayer } from '../data/api'
 import type { AircraftState } from '../data/useAircraft'
 import { aircraftCollection } from '../lib/geo'
-import { DETAIL_ZOOM, EMPTY, SENTINEL_MIN_ZOOM, type Imagery } from './style'
+import { DETAIL_ZOOM, EMPTY, SENTINEL_MIN_ZOOM, sharpTileSize, type Imagery } from './style'
 
 const GRID_MIN_ZOOM: Record<CellSize, number> = { 100: 14, 10: 17.5 }
 
@@ -26,10 +26,10 @@ export function useCloudLayers(map: MapLibreMap | null, layers: CloudLayer[], vi
         map.addSource(id, {
           type: 'raster',
           tiles: [cloud.tiles],
-          tileSize: 256,
+          tileSize: sharpTileSize(window.devicePixelRatio),
           maxzoom: cloud.maxZoom,
           bounds: cloud.bounds,
-          attribution: 'Nubes: NASA GIBS, NOAA, JMA',
+          attribution: cloud.attribution,
         })
         map.addLayer(
           {
