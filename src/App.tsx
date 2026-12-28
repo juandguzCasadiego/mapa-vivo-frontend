@@ -103,7 +103,7 @@ export function App() {
     ? 'Foto de archivo, puede tener años'
     : zoom < SENTINEL_MIN_ZOOM
       ? 'Acerca el mapa para ver la última pasada'
-      : 'Última pasada, 10 m por cuadro'
+      : 'Últimas pasadas sin nubes, 10 m por cuadro'
 
   return (
     <div className="sheet">
