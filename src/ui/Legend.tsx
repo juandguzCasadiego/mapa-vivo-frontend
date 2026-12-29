@@ -21,8 +21,8 @@ interface Props {
   imageryStatus: string
   clouds: Toggle
   aircraft: Toggle
+  buildings: Toggle
   settlements: Toggle
-  doubts: Toggle
   onGoTo: (lon: number, lat: number) => void
 }
 
@@ -38,7 +38,7 @@ function LayerToggle({ name, on, status, problem, onChange }: Toggle & { name: s
   )
 }
 
-export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, settlements, doubts, onGoTo }: Props) {
+export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, buildings, settlements, onGoTo }: Props) {
   const [text, setText] = useState('')
   const [invalid, setInvalid] = useState(false)
 
@@ -84,8 +84,8 @@ export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, se
       </div>
       <LayerToggle name="Nubes" {...clouds} />
       <LayerToggle name="Aviones" {...aircraft} />
+      <LayerToggle name="Edificios solos" {...buildings} />
       <LayerToggle name="Caseríos" {...settlements} />
-      <LayerToggle name="Sospechas" {...doubts} />
     </footer>
   )
 }

@@ -1,5 +1,5 @@
 import type { MultiLineString, Position } from 'geojson'
-import type { SettlementCollection } from './useSettlements'
+import type { Building, Detections, Settlement } from './useDetections'
 
 export const API_URL: string = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
@@ -70,8 +70,14 @@ export async function fetchClouds(signal: AbortSignal): Promise<CloudLayer[]> {
   return (await get<{ layers: CloudLayer[] }>('/api/clouds', signal)).layers
 }
 
-export async function fetchSettlements(signal: AbortSignal): Promise<SettlementCollection> {
-  return (await get<{ settlements: SettlementCollection }>('/api/settlements', signal)).settlements
+/** Solo los caseríos con edificios conocidos cerca. */
+export async function fetchSettlements(signal: AbortSignal): Promise<Detections<Settlement>> {
+  const { settlements } = await get<{ settlements: Detections<Settlement> }>('/api/settlements', signal)
+  return { ...settlements, features: settlements.features.filter((f) => !f.properties.nuevo) }
+}
+
+export async function fetchBuildings(signal: AbortSignal): Promise<Detections<Building>> {
+  return (await get<{ buildings: Detections<Building> }>('/api/buildings', signal)).buildings
 }
 
 /** MapLibre pide las teselas desde un worker, que necesita la dirección completa. */

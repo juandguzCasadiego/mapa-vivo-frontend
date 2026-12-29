@@ -23,8 +23,8 @@ Cada cambio en `main` se publica en GitHub Pages cuando están listos estos dos 
 ## Qué se ve
 
 - **Nubes**: cinco satélites geoestacionarios, con la antigüedad de la imagen en la leyenda. En Asia, el Índico y Oceanía la imagen es infrarroja, para que también funcione de noche.
-- **Caseríos**: focos que detectaron los modelos del backend en 27 zonas rurales y que tienen edificios conocidos cerca.
-- **Sospechas**: focos sin edificios conocidos. Vienen apagados porque muchos son falsas alarmas.
+- **Edificios solos**: edificios sin ningún otro a menos de 100 m, en 27 zonas rurales. Un color más vivo indica que se nota mejor en las imágenes de este año.
+- **Caseríos**: grupos de edificios que detectaron los modelos. Vienen apagados.
 - **Aviones**: aparecen desde el zoom 5. Entre un dato y otro avanzan según su rumbo y velocidad.
 - **Hoy**: foto diaria de todo el mundo de la NASA (NOAA-20 VIIRS), a 250 m por píxel y con las nubes de ese día. Cambia de fecha unas horas después de que el satélite pasa por la zona.
 - **Más reciente**: de lejos, la foto diaria. Desde el zoom 12, la pasada de Sentinel-2 más nueva que está despejada en cada zona, a 10 m por cuadro.
