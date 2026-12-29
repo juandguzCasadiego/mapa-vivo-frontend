@@ -390,3 +390,12 @@ small {
 .detection p {
   margin: 4px 0 0;
 }
+
+.departments {
+  height: 38px;
+  padding: 0 8px;
+  border: 1px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}

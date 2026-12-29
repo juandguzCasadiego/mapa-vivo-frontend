@@ -13,25 +13,14 @@ export interface Settlement {
   imagen: string
 }
 
-export interface Building {
-  zona: string
-  /** Metros cuadrados. */
-  area: number
-  /** Metros hasta el edificio más cercano, o null si no hay otro en la zona. */
-  vecino: number | null
-  /** Qué tanto se distingue de un terreno vacío en las imágenes de este año. */
-  senal: 'alta' | 'media' | 'baja'
-  imagen: string
-}
-
 export type Detections<T> = FeatureCollection<Point, T>
 
 /** Descarga la lista una sola vez, la primera vez que se enciende la capa. */
-export function useDetections<T>(
-  load: (signal: AbortSignal) => Promise<Detections<T>>,
+export function useDetections<D>(
+  load: (signal: AbortSignal) => Promise<D>,
   enabled: boolean,
-): { data: Detections<T> | null; error: string | null } {
-  const [data, setData] = useState<Detections<T> | null>(null)
+): { data: D | null; error: string | null } {
+  const [data, setData] = useState<D | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
