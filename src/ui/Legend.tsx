@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { parseCoordinates } from '../lib/geo'
+import type { Department } from '../data/buildings'
 import type { Imagery } from '../map/style'
 
 const IMAGERY: { value: Imagery; label: string }[] = [
@@ -23,6 +24,8 @@ interface Props {
   aircraft: Toggle
   buildings: Toggle
   settlements: Toggle
+  departments: Department[]
+  onDepartment: (department: Department) => void
   onGoTo: (lon: number, lat: number) => void
 }
 
@@ -38,7 +41,7 @@ function LayerToggle({ name, on, status, problem, onChange }: Toggle & { name: s
   )
 }
 
-export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, buildings, settlements, onGoTo }: Props) {
+export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, buildings, settlements, departments, onDepartment, onGoTo }: Props) {
   const [text, setText] = useState('')
   const [invalid, setInvalid] = useState(false)
 
@@ -85,6 +88,24 @@ export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, bu
       <LayerToggle name="Nubes" {...clouds} />
       <LayerToggle name="Aviones" {...aircraft} />
       <LayerToggle name="Edificios solos" {...buildings} />
+      {departments.length > 0 && (
+        <select
+          className="departments"
+          aria-label="Ver un departamento"
+          value=""
+          onChange={(event) => {
+            const chosen = departments.find((d) => d.name === event.target.value)
+            if (chosen) onDepartment(chosen)
+          }}
+        >
+          <option value="">Ver un departamento</option>
+          {departments.map(({ name, count }) => (
+            <option key={name} value={name}>
+              {`${name} (${count})`}
+            </option>
+          ))}
+        </select>
+      )}
       <LayerToggle name="Caseríos" {...settlements} />
     </footer>
   )
