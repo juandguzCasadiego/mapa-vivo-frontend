@@ -1,4 +1,4 @@
-import type { Settlement } from '../data/useSettlements'
+import type { Building, Settlement } from '../data/useDetections'
 
 const relative = new Intl.RelativeTimeFormat('es', { numeric: 'auto' })
 const dateTime = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeStyle: 'short' })
@@ -35,14 +35,26 @@ export function shortDate(date: Date): string {
   return day.format(date)
 }
 
-export function settlementLines(s: Pick<Settlement, 'zona' | 'confianza' | 'modelos' | 'edificios' | 'nuevo' | 'imagen'>): string[] {
+export function settlementLines(s: Omit<Settlement, 'nuevo'>): string[] {
   return [
-    s.nuevo ? 'Posible caserío sin confirmar' : 'Caserío detectado',
+    'Caserío detectado',
     s.zona,
     `Confianza ${Math.round(s.confianza * 100)} %, coinciden ${s.modelos} de 4 modelos`,
-    s.nuevo ? 'Sin edificios conocidos cerca. Puede ser reciente o una falsa alarma.' : `${s.edificios} edificios conocidos cerca`,
+    `${s.edificios} edificios conocidos cerca`,
     `Imagen del ${shortDate(new Date(s.imagen))}`,
   ]
+}
+
+export function buildingLines({ zona, area, vecino, senal, imagen }: Building): string[] {
+  const image = `la imagen del ${shortDate(new Date(imagen))}`
+  const seen = {
+    alta: `Se nota en ${image}`,
+    media: `Se nota poco en ${image}`,
+    baja: `No se distingue en ${image}. Puede estar tapado por árboles o ya no existir.`,
+  }
+  // MapLibre omite las propiedades vacías, así que puede llegar sin definir.
+  const neighbor = vecino == null ? 'sin otros en la zona' : `el más cercano está a ${vecino} m`
+  return ['Edificio solo', zona, `${area} m², ${neighbor}`, seen[senal]]
 }
 
 export function latitude(value: number, decimals = 5): string {
