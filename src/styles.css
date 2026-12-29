@@ -377,16 +377,16 @@ small {
   }
 }
 
-.settlement {
+.detection {
   color: var(--ink);
   font-size: 14px;
   line-height: 1.4;
 }
 
-.settlement strong {
+.detection strong {
   font-size: 16px;
 }
 
-.settlement p {
+.detection p {
   margin: 4px 0 0;
 }

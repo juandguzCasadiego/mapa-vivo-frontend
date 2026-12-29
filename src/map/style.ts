@@ -101,7 +101,11 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
     settlements: {
       type: 'geojson',
       data: EMPTY,
-      attribution: 'Caseríos: modelos propios con Copernicus Sentinel-2 y Google Open Buildings (CC BY 4.0)',
+    },
+    buildings: {
+      type: 'geojson',
+      data: EMPTY,
+      attribution: 'Edificios: Google Open Buildings (CC BY 4.0) y modelos propios con Copernicus Sentinel-2',
     },
     cell: { type: 'geojson', data: EMPTY },
     aircraft: { type: 'geojson', data: EMPTY, attribution: 'Aviones: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>' },
@@ -134,11 +138,23 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
       source: 'settlements',
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3, 9, 6, 14, 14],
-        // Hueco cuando no hay edificios conocidos: es solo una sospecha.
-        'circle-color': ['case', ['get', 'nuevo'], 'rgba(255, 122, 0, 0.15)', '#ff7a00'],
+        'circle-color': '#ff7a00',
         'circle-opacity': 0.75,
-        'circle-stroke-color': ['case', ['get', 'nuevo'], '#ff7a00', '#ffffff'],
+        'circle-stroke-color': '#ffffff',
         'circle-stroke-width': 1.8,
+      },
+    },
+    {
+      id: 'buildings',
+      type: 'circle',
+      source: 'buildings',
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 1.5, 9, 3, 14, 8, 18, 26],
+        'circle-color': ['match', ['get', 'senal'], 'alta', '#00e5ff', 'media', '#9fe9f2', '#e3eef0'],
+        // De cerca queda solo el aro, para no tapar el edificio.
+        'circle-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0.9, 15, 0],
+        'circle-stroke-color': ['match', ['get', 'senal'], 'alta', '#00e5ff', 'media', '#9fe9f2', '#e3eef0'],
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 0, 14, 2],
       },
     },
     {
