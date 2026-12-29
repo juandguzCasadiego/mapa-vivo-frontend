@@ -105,7 +105,7 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
     buildings: {
       type: 'geojson',
       data: EMPTY,
-      attribution: 'Edificios: Google Open Buildings (CC BY 4.0) y modelos propios con Copernicus Sentinel-2',
+      attribution: 'Edificios: Google Open Buildings (CC BY 4.0), límites de OpenStreetMap, cobertura de ESA WorldCover y modelos propios con Copernicus Sentinel-2',
     },
     cell: { type: 'geojson', data: EMPTY },
     aircraft: { type: 'geojson', data: EMPTY, attribution: 'Aviones: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>' },

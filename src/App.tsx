@@ -87,7 +87,7 @@ export function App() {
   useGrid(map, size)
   useCellOutline(map, cell.cell)
   usePointLayer(map, 'settlements', settlementsOn ? settlements.data : null, settlementLines)
-  usePointLayer(map, 'buildings', buildingsOn ? buildings.data : null, buildingLines)
+  usePointLayer(map, 'buildings', buildingsOn ? (buildings.data?.collection ?? null) : null, buildingLines)
   useAircraftLayer(map, aircraft)
 
   const goTo = useCallback(
@@ -129,8 +129,16 @@ export function App() {
     : zoom < AIRCRAFT_MIN_ZOOM
       ? 'Acerca el mapa para verlos'
       : aircraftSummary({ ...aircraft, visible: settled ? inView(aircraft.items, settled).length : 0 }, now)
-  const listStatus = (on: boolean, { data, error }: { data: { features: unknown[] } | null; error: string | null }) =>
-    !on ? 'Apagados' : data ? `${data.features.length.toLocaleString('es-CO')} en 27 zonas` : (error ?? 'Cargando')
+  const buildingStatus = !buildingsOn
+    ? 'Apagados'
+    : buildings.data
+      ? `${buildings.data.collection.features.length.toLocaleString('es-CO')} en Colombia, revisión ${ago(buildings.data.updatedAt, now)}`
+      : (buildings.error ?? 'Cargando')
+  const settlementStatus = !settlementsOn
+    ? 'Apagados'
+    : settlements.data
+      ? `${settlements.data.features.length.toLocaleString('es-CO')} en 27 zonas`
+      : (settlements.error ?? 'Cargando')
   const imageryStatus = imageryText(imagery, zoom, photo, dailyDate)
 
   return (
@@ -156,16 +164,20 @@ export function App() {
         }}
         buildings={{
           on: buildingsOn,
-          status: listStatus(buildingsOn, buildings),
+          status: buildingStatus,
           problem: buildingsOn && !!buildings.error,
           onChange: setBuildingsOn,
         }}
         settlements={{
           on: settlementsOn,
-          status: listStatus(settlementsOn, settlements),
+          status: settlementStatus,
           problem: settlementsOn && !!settlements.error,
           onChange: setSettlementsOn,
         }}
+        departments={buildingsOn ? (buildings.data?.departments ?? []) : []}
+        onDepartment={({ bounds: [west, south, east, north] }) =>
+          map?.fitBounds([west, south, east, north], { padding: 40, maxZoom: 13, speed: 1.6 })
+        }
         onGoTo={(lon, lat) => {
           setSelection({ lon, lat })
           if (map) frame(map, lon, lat, CELL_ZOOM[size])

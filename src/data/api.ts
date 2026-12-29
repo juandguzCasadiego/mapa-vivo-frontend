@@ -1,5 +1,6 @@
 import type { MultiLineString, Position } from 'geojson'
-import type { Building, Detections, Settlement } from './useDetections'
+import { readBuildings, type BuildingData, type BuildingsResponse } from './buildings'
+import type { Detections, Settlement } from './useDetections'
 
 export const API_URL: string = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
@@ -76,8 +77,8 @@ export async function fetchSettlements(signal: AbortSignal): Promise<Detections<
   return { ...settlements, features: settlements.features.filter((f) => !f.properties.nuevo) }
 }
 
-export async function fetchBuildings(signal: AbortSignal): Promise<Detections<Building>> {
-  return (await get<{ buildings: Detections<Building> }>('/api/buildings', signal)).buildings
+export async function fetchBuildings(signal: AbortSignal): Promise<BuildingData> {
+  return readBuildings(await get<BuildingsResponse>('/api/buildings', signal))
 }
 
 /** MapLibre pide las teselas desde un worker, que necesita la dirección completa. */
