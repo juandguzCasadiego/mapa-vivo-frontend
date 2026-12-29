@@ -4,6 +4,7 @@ import type { CellSize } from './data/api'
 import { dropStale, useAircraft, type AircraftView } from './data/useAircraft'
 import { useArchivePhoto, type ArchivePhoto } from './data/useArchivePhoto'
 import { useCell, type Selection } from './data/useCell'
+import { splitSettlements, useSettlements } from './data/useSettlements'
 import { useClouds } from './data/useClouds'
 import { ago, aircraftSummary, shortDate } from './lib/format'
 import { latestDailyDate } from './lib/daily'
@@ -11,6 +12,7 @@ import { covering, distanceNm, inView } from './lib/geo'
 import { AIRCRAFT_MIN_ZOOM, CLEAN_MIN_ZOOM, DETAIL_ZOOM, SENTINEL_MIN_ZOOM, type Imagery } from './map/style'
 import { useMap } from './map/useMap'
 import { useAircraftLayer, useCellOutline, useCloudLayers, useGrid, useImagery } from './map/useMapLayers'
+import { useSettlementLayer } from './map/useSettlementLayer'
 import { useViewport, type Viewport } from './map/useViewport'
 import { CellPanel } from './ui/CellPanel'
 import { Collar } from './ui/Collar'
@@ -64,10 +66,18 @@ export function App() {
   const [imagery, setImagery] = useState<Imagery>('recent')
   const [cloudsOn, setCloudsOn] = useState(true)
   const [aircraftOn, setAircraftOn] = useState(true)
+  const [settlementsOn, setSettlementsOn] = useState(true)
+  const [doubtsOn, setDoubtsOn] = useState(false)
   const [size, setSize] = useState<CellSize>(50)
   const [selection, setSelection] = useState<Selection | null>(null)
 
   const clouds = useClouds(cloudsOn)
+  const settlements = useSettlements(settlementsOn || doubtsOn)
+  const [known, doubts] = useMemo(() => splitSettlements(settlements.data), [settlements.data])
+  const shown = useMemo(
+    () => [...(settlementsOn ? known : []), ...(doubtsOn ? doubts : [])],
+    [known, doubts, settlementsOn, doubtsOn],
+  )
   const feed = useAircraft(useMemo(() => aircraftView(settled, aircraftOn), [settled, aircraftOn]))
   const aircraft = useMemo(() => dropStale(feed, now), [feed, now])
   const cell = useCell(selection, size)
@@ -80,6 +90,7 @@ export function App() {
   useCloudLayers(map, clouds.layers, cloudsOn && imagery !== 'today')
   useGrid(map, size)
   useCellOutline(map, cell.cell)
+  useSettlementLayer(map, shown)
   useAircraftLayer(map, aircraft)
 
   const goTo = useCallback(
@@ -95,6 +106,8 @@ export function App() {
   useEffect(() => {
     if (!map) return
     const onClick = (event: MapMouseEvent) => {
+      // Un clic en un foco abre su ficha, no una celda.
+      if (map.queryRenderedFeatures(event.point, { layers: ['settlements'] }).length > 0) return
       const { lng, lat } = event.lngLat.wrap()
       goTo(lng, lat, CELL_ZOOM[size])
     }
@@ -119,6 +132,8 @@ export function App() {
     : zoom < AIRCRAFT_MIN_ZOOM
       ? 'Acerca el mapa para verlos'
       : aircraftSummary({ ...aircraft, visible: settled ? inView(aircraft.items, settled).length : 0 }, now)
+  const settlementStatus = (on: boolean, count: number, text: string) =>
+    settlements.data ? `${count.toLocaleString('es-CO')} ${text}` : on ? (settlements.error ?? 'Cargando') : 'Apagados'
   const imageryStatus = imageryText(imagery, zoom, photo, dailyDate)
 
   return (
@@ -141,6 +156,18 @@ export function App() {
           status: aircraftStatus,
           problem: aircraftOn && zoom >= AIRCRAFT_MIN_ZOOM && !!aircraft.error && !aircraft.receivedAt,
           onChange: setAircraftOn,
+        }}
+        settlements={{
+          on: settlementsOn,
+          status: settlementStatus(settlementsOn, known.length, 'con edificios conocidos'),
+          problem: settlementsOn && !!settlements.error,
+          onChange: setSettlementsOn,
+        }}
+        doubts={{
+          on: doubtsOn,
+          status: settlementStatus(doubtsOn, doubts.length, 'sin confirmar, muchas falsas'),
+          problem: false,
+          onChange: setDoubtsOn,
         }}
         onGoTo={(lon, lat) => {
           setSelection({ lon, lat })
