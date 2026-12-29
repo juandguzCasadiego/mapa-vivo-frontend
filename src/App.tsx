@@ -1,10 +1,12 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { fetchBuildings, fetchSettlements, type CellSize } from './data/api'
+import { fetchSettlements, type CellSize } from './data/api'
 import { dropStale, useAircraft, type AircraftView } from './data/useAircraft'
 import { useArchivePhoto, type ArchivePhoto } from './data/useArchivePhoto'
 import { useCell, type Selection } from './data/useCell'
-import { useDetections } from './data/useDetections'
+import { ALL_BUILDINGS_ZOOM, useBuildings } from './data/useBuildings'
+import type { Building } from './data/buildings'
+import { useDetections, type Detections } from './data/useDetections'
 import { useClouds } from './data/useClouds'
 import { ago, aircraftSummary, buildingLines, settlementLines, shortDate } from './lib/format'
 import { latestDailyDate } from './lib/daily'
@@ -57,6 +59,11 @@ function imageryText(imagery: Imagery, zoom: number, { cloudy, date }: ArchivePh
   return 'Foto de archivo, puede tener años'
 }
 
+function countInView(collection: Detections<Building> | null, view: Parameters<typeof inView>[1]): number {
+  const points = (collection?.features ?? []).map(({ geometry: { coordinates } }) => ({ lon: coordinates[0]!, lat: coordinates[1]! }))
+  return inView(points, view).length
+}
+
 export function App() {
   const container = useRef<HTMLDivElement>(null)
   const { map, error: mapError } = useMap(container)
@@ -72,7 +79,7 @@ export function App() {
   const [selection, setSelection] = useState<Selection | null>(null)
 
   const clouds = useClouds(cloudsOn)
-  const buildings = useDetections(fetchBuildings, buildingsOn)
+  const buildings = useBuildings(settled, buildingsOn)
   const settlements = useDetections(fetchSettlements, settlementsOn)
   const feed = useAircraft(useMemo(() => aircraftView(settled, aircraftOn), [settled, aircraftOn]))
   const aircraft = useMemo(() => dropStale(feed, now), [feed, now])
@@ -87,7 +94,7 @@ export function App() {
   useGrid(map, size)
   useCellOutline(map, cell.cell)
   usePointLayer(map, 'settlements', settlementsOn ? settlements.data : null, settlementLines)
-  usePointLayer(map, 'buildings', buildingsOn ? (buildings.data?.collection ?? null) : null, buildingLines)
+  usePointLayer(map, 'buildings', buildingsOn ? buildings.collection : null, buildingLines)
   useAircraftLayer(map, aircraft)
 
   const goTo = useCallback(
@@ -131,9 +138,13 @@ export function App() {
       : aircraftSummary({ ...aircraft, visible: settled ? inView(aircraft.items, settled).length : 0 }, now)
   const buildingStatus = !buildingsOn
     ? 'Apagados'
-    : buildings.data
-      ? `${buildings.data.collection.features.length.toLocaleString('es-CO')} en Colombia, revisión ${ago(buildings.data.updatedAt, now)}`
-      : (buildings.error ?? 'Cargando')
+    : !buildings.data
+      ? (buildings.error ?? 'Cargando')
+      : zoom < ALL_BUILDINGS_ZOOM
+        ? `Acércate para ver los ${buildings.data.total.toLocaleString('es-CO')} de Colombia`
+        : !buildings.complete || !settled
+          ? 'Cargando esta zona'
+          : `${countInView(buildings.collection, settled).toLocaleString('es-CO')} a la vista, revisión ${ago(buildings.data.updatedAt, now)}`
   const settlementStatus = !settlementsOn
     ? 'Apagados'
     : settlements.data

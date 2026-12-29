@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest'
-import { readBuildings } from '../src/data/buildings'
+import { areasInView, readBuildings, type BuildingsResponse } from '../src/data/buildings'
 import { buildingLines, settlementLines } from '../src/lib/format'
 
 it('describe un edificio solo', () => {
   const base = { departamento: 'Vaupés', area: 42, vecino: 1318, senal: 'alta' as const, enSelva: true, revisado: '2026-12-27', visto: '2026-12-27' }
   expect(buildingLines(base)).toEqual([
-    'Edificio solo en selva',
+    'Techo solo en selva',
     'Vaupés',
     '42 m², el más cercano está a 1318 m'.replace('1318', (1318).toLocaleString('es-CO')),
     'Se nota con claridad en el satélite',
@@ -18,25 +18,35 @@ it('describe un edificio solo', () => {
   expect(buildingLines({ ...base, senal: 'sin revisar', revisado: null, visto: null })).toHaveLength(4)
 })
 
-it('lee la lista corta y calcula cada departamento', () => {
-  const data = readBuildings({
-    summary: { actualizado: '2026-12-29T10:20:00Z' },
-    departments: ['Vaupés', 'Antioquia'],
-    rows: [
-      [-70.2, 1.2, 0, 42, 318, 94, 0.01, '2026-12-27', '2026-12-27'],
-      [-70.1, 1.4, 0, 30, 120, 20, 0.1, '2026-12-27', null],
-      [-75.5, 6.2, 1, 30, 120, null, null, null, null],
-    ],
-  })
-  expect(data.departments).toEqual([
-    { name: 'Antioquia', count: 1, bounds: [-75.5, 6.2, -75.5, 6.2] },
-    { name: 'Vaupés', count: 2, bounds: [-70.2, 1.2, -70.1, 1.4] },
+const response: BuildingsResponse = {
+  summary: { actualizado: '2026-12-29T10:20:00Z' },
+  total: 900,
+  areaDegrees: 0.5,
+  departments: [
+    { name: 'Vaupés', count: 300, bounds: [-72, -1.2, -69.2, 2] },
+    { name: 'Antioquia', count: 600, bounds: [-77.1, 5.4, -73.9, 8.9] },
+  ],
+  rows: [
+    [-70.2, 1.2, 0, 42, 318, 94, 0.01, '2026-12-27', '2026-12-27'],
+    [-70.1, 1.4, 0, 30, 120, 20, 0.1, '2026-12-27', null],
+    [-75.5, 6.2, 1, 30, 120, null, null, null, null],
+  ],
+}
+
+it('lee la muestra y ordena los departamentos', () => {
+  const data = readBuildings(response)
+  expect(data.departments.map((d) => d.name)).toEqual(['Antioquia', 'Vaupés'])
+  expect(data.sample.map(({ properties: p }) => [p.departamento, p.senal, p.enSelva])).toEqual([
+    ['Vaupés', 'alta', true],
+    ['Vaupés', 'media', false],
+    ['Antioquia', 'sin revisar', false],
   ])
-  expect(data.collection.features.map((f) => [f.properties.senal, f.properties.enSelva])).toEqual([
-    ['alta', true],
-    ['media', false],
-    ['sin revisar', false],
-  ])
+})
+
+it('pide solo las zonas de la vista que tocan a Colombia', () => {
+  const data = readBuildings(response)
+  expect(areasInView({ west: -75.6, south: 6.1, east: -74.9, north: 6.6 }, data)).toEqual(['-152/12', '-152/13', '-151/12', '-151/13', '-150/12', '-150/13'])
+  expect(areasInView({ west: 10, south: 40, east: 11, north: 41 }, data)).toEqual([])
 })
 
 it('describe un caserío', () => {

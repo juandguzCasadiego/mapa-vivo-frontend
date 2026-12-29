@@ -1,4 +1,4 @@
-import type { FeatureCollection, Point } from 'geojson'
+import type { Feature, Point } from 'geojson'
 
 export type Signal = 'alta' | 'media' | 'baja' | 'sin revisar'
 
@@ -17,7 +17,7 @@ export interface Building {
   visto: string | null
 }
 
-type Row = [
+export type Row = [
   lon: number,
   lat: number,
   department: number,
@@ -29,22 +29,32 @@ type Row = [
   seen: string | null,
 ]
 
-export interface BuildingsResponse {
-  summary: { actualizado: string }
-  departments: string[]
-  rows: Row[]
-}
-
 export interface Department {
   name: string
   count: number
   bounds: [west: number, south: number, east: number, north: number]
 }
 
+export interface BuildingsResponse {
+  summary: { actualizado: string }
+  total: number
+  /** Lado de cada zona que se puede pedir completa. */
+  areaDegrees: number
+  departments: Department[]
+  rows: Row[]
+}
+
+export type BuildingFeature = Feature<Point, Building>
+
 export interface BuildingData {
   updatedAt: string
+  total: number
+  areaDegrees: number
   departments: Department[]
-  collection: FeatureCollection<Point, Building>
+  /** Nombres en el orden que usan las filas. */
+  names: string[]
+  /** Muestra de todo el país, para ver de lejos. */
+  sample: BuildingFeature[]
 }
 
 const FOREST_PERCENT = 70
@@ -55,31 +65,49 @@ export function signalOf(chance: number | null): Signal {
   return chance <= 0.02 ? 'alta' : chance <= 0.15 ? 'media' : 'baja'
 }
 
-export function readBuildings({ summary, departments, rows }: BuildingsResponse): BuildingData {
-  const found = new Map<number, Department>()
-  const features = rows.map(([lon, lat, department, area, vecino, forest, chance, revisado, visto]) => {
-    const known = found.get(department)
-    if (known) {
-      const [west, south, east, north] = known.bounds
-      known.count++
-      known.bounds = [Math.min(west, lon), Math.min(south, lat), Math.max(east, lon), Math.max(north, lat)]
-    } else {
-      found.set(department, { name: departments[department]!, count: 1, bounds: [lon, lat, lon, lat] })
-    }
-    const properties: Building = {
-      departamento: departments[department]!,
+export function readRows(rows: Row[], names: string[]): BuildingFeature[] {
+  return rows.map(([lon, lat, department, area, vecino, forest, chance, revisado, visto]) => ({
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [lon, lat] },
+    properties: {
+      departamento: names[department]!,
       area,
       vecino,
       senal: signalOf(chance),
       enSelva: forest !== null && forest >= FOREST_PERCENT,
       revisado,
       visto,
-    }
-    return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lon, lat] }, properties }
-  })
+    },
+  }))
+}
+
+export function readBuildings({ summary, total, areaDegrees, departments, rows }: BuildingsResponse): BuildingData {
+  const names = departments.map((d) => d.name)
   return {
     updatedAt: summary.actualizado,
-    departments: [...found.values()].sort((a, b) => a.name.localeCompare(b.name, 'es')),
-    collection: { type: 'FeatureCollection', features },
+    total,
+    areaDegrees,
+    departments: [...departments].sort((a, b) => a.name.localeCompare(b.name, 'es')),
+    names,
+    sample: readRows(rows, names),
   }
+}
+
+/** Zonas que tocan la vista y que tienen edificios colombianos cerca. */
+export function areasInView(
+  view: { west: number; south: number; east: number; north: number },
+  { areaDegrees, departments }: Pick<BuildingData, 'areaDegrees' | 'departments'>,
+): string[] {
+  const keys: string[] = []
+  const index = (degrees: number) => Math.floor(degrees / areaDegrees)
+  for (let x = index(view.west); x <= index(view.east); x++) {
+    for (let y = index(view.south); y <= index(view.north); y++) {
+      const [west, south] = [x * areaDegrees, y * areaDegrees]
+      const useful = departments.some(
+        ({ bounds: [w, s, e, n] }) => west <= e && west + areaDegrees >= w && south <= n && south + areaDegrees >= s,
+      )
+      if (useful) keys.push(`${x}/${y}`)
+    }
+  }
+  return keys
 }
