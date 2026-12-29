@@ -10,14 +10,15 @@ const GRID_MIN_ZOOM: Record<CellSize, number> = { 100: 14, 50: 15, 10: 17.5 }
 
 export function useImagery(map: MapLibreMap | null, imagery: Imagery, { archive, cloudy }: ArchivePhoto, dailyDate: string): void {
   useEffect(() => {
+    // La lista de teselas no existe hasta que la fuente termina de cargar.
     const source = map?.getSource<RasterTileSource>('archive')
-    if (source && source.tiles[0] !== archive.tiles) source.setTiles([archive.tiles])
+    if (source && source.tiles?.[0] !== archive.tiles) source.setTiles([archive.tiles])
   }, [map, archive])
 
   useEffect(() => {
     const source = map?.getSource<RasterTileSource>('daily')
     const tiles = dailyTiles(dailyDate)
-    if (source && source.tiles[0] !== tiles) source.setTiles([tiles])
+    if (source && source.tiles?.[0] !== tiles) source.setTiles([tiles])
   }, [map, dailyDate])
 
   useEffect(() => {
@@ -57,7 +58,7 @@ export function useCloudLayers(map: MapLibreMap | null, layers: CloudLayer[], vi
           },
           'places',
         )
-      } else if (source.tiles[0] !== cloud.tiles) {
+      } else if (source.tiles?.[0] !== cloud.tiles) {
         source.setTiles([cloud.tiles])
       }
       map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
