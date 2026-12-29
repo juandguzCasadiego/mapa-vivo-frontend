@@ -56,7 +56,7 @@ export function buildingLines({ departamento, area, vecino, senal, enSelva, revi
   }
   // MapLibre omite las propiedades vacías, así que pueden llegar sin definir.
   return [
-    enSelva ? 'Edificio solo en selva' : 'Edificio solo',
+    enSelva ? 'Techo solo en selva' : 'Techo solo',
     departamento,
     `${area} m², el más cercano está a ${vecino.toLocaleString('es-CO')} m`,
     seen[senal],

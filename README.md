@@ -23,7 +23,7 @@ Cada cambio en `main` se publica en GitHub Pages cuando están listos estos dos 
 ## Qué se ve
 
 - **Nubes**: cinco satélites geoestacionarios, con la antigüedad de la imagen en la leyenda. En Asia, el Índico y Oceanía la imagen es infrarroja, para que también funcione de noche.
-- **Edificios solos**: hasta 600 por departamento de Colombia, sin ningún otro a menos de 100 m y con prioridad para los que están en selva. Un color más vivo indica que se nota mejor en el satélite. El backend los revisa todos los días con las imágenes nuevas, y la lista lleva a cada departamento.
+- **Techos solos**: todos los edificios conocidos de Colombia sin ningún otro a menos de 100 m. De lejos se ve una muestra, y desde el zoom 10 salen todos. Un color más vivo indica que se nota mejor en el satélite. El backend los revisa todos los días con las imágenes nuevas, y la lista lleva a cada departamento.
 - **Caseríos**: grupos de edificios que detectaron los modelos. Vienen apagados.
 - **Aviones**: aparecen desde el zoom 5. Entre un dato y otro avanzan según su rumbo y velocidad.
 - **Hoy**: foto diaria de todo el mundo de la NASA (NOAA-20 VIIRS), a 250 m por píxel y con las nubes de ese día. Cambia de fecha unas horas después de que el satélite pasa por la zona.
