@@ -1,3 +1,5 @@
+import type { Settlement } from '../data/useSettlements'
+
 const relative = new Intl.RelativeTimeFormat('es', { numeric: 'auto' })
 const dateTime = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeStyle: 'short' })
 
@@ -31,6 +33,16 @@ const day = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeZone: 'UTC' }
 
 export function shortDate(date: Date): string {
   return day.format(date)
+}
+
+export function settlementLines(s: Pick<Settlement, 'zona' | 'confianza' | 'modelos' | 'edificios' | 'nuevo' | 'imagen'>): string[] {
+  return [
+    s.nuevo ? 'Posible caserío sin confirmar' : 'Caserío detectado',
+    s.zona,
+    `Confianza ${Math.round(s.confianza * 100)} %, coinciden ${s.modelos} de 4 modelos`,
+    s.nuevo ? 'Sin edificios conocidos cerca. Puede ser reciente o una falsa alarma.' : `${s.edificios} edificios conocidos cerca`,
+    `Imagen del ${shortDate(new Date(s.imagen))}`,
+  ]
 }
 
 export function latitude(value: number, decimals = 5): string {

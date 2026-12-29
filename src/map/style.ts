@@ -98,6 +98,11 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
       maxzoom: 19,
     },
     grid: { type: 'geojson', data: EMPTY },
+    settlements: {
+      type: 'geojson',
+      data: EMPTY,
+      attribution: 'Caseríos: modelos propios con Copernicus Sentinel-2 y Google Open Buildings (CC BY 4.0)',
+    },
     cell: { type: 'geojson', data: EMPTY },
     aircraft: { type: 'geojson', data: EMPTY, attribution: 'Aviones: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>' },
   },
@@ -123,6 +128,19 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
     { id: 'cell-fill', type: 'fill', source: 'cell', paint: { 'fill-color': SELECTION, 'fill-opacity': 0.12 } },
     { id: 'cell-halo', type: 'line', source: 'cell', paint: { 'line-color': '#ffffff', 'line-width': 5 } },
     { id: 'cell-line', type: 'line', source: 'cell', paint: { 'line-color': SELECTION, 'line-width': 2.5 } },
+    {
+      id: 'settlements',
+      type: 'circle',
+      source: 'settlements',
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3, 9, 6, 14, 14],
+        // Hueco cuando no hay edificios conocidos: es solo una sospecha.
+        'circle-color': ['case', ['get', 'nuevo'], 'rgba(255, 122, 0, 0.15)', '#ff7a00'],
+        'circle-opacity': 0.75,
+        'circle-stroke-color': ['case', ['get', 'nuevo'], '#ff7a00', '#ffffff'],
+        'circle-stroke-width': 1.8,
+      },
+    },
     {
       id: 'aircraft',
       type: 'symbol',

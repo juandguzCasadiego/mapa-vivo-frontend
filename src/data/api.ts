@@ -1,4 +1,5 @@
 import type { MultiLineString, Position } from 'geojson'
+import type { SettlementCollection } from './useSettlements'
 
 export const API_URL: string = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
@@ -67,6 +68,10 @@ export function fetchGrid(bounds: [number, number, number, number], size: CellSi
 
 export async function fetchClouds(signal: AbortSignal): Promise<CloudLayer[]> {
   return (await get<{ layers: CloudLayer[] }>('/api/clouds', signal)).layers
+}
+
+export async function fetchSettlements(signal: AbortSignal): Promise<SettlementCollection> {
+  return (await get<{ settlements: SettlementCollection }>('/api/settlements', signal)).settlements
 }
 
 /** MapLibre pide las teselas desde un worker, que necesita la dirección completa. */
