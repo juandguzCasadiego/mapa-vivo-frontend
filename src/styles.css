@@ -376,3 +376,17 @@ small {
     max-height: 60%;
   }
 }
+
+.settlement {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.settlement strong {
+  font-size: 16px;
+}
+
+.settlement p {
+  margin: 4px 0 0;
+}
