@@ -78,7 +78,8 @@ export async function fetchSettlements(signal: AbortSignal): Promise<Detections<
 }
 
 export async function fetchBuildings(signal: AbortSignal): Promise<BuildingData> {
-  return readBuildings(await get<BuildingsResponse>('/api/buildings', signal))
+  // El número cambia con el formato, para no leer una respuesta vieja guardada en el navegador.
+  return readBuildings(await get<BuildingsResponse>('/api/buildings?formato=2', signal))
 }
 
 /** MapLibre pide las teselas desde un worker, que necesita la dirección completa. */
