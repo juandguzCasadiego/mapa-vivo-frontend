@@ -87,7 +87,7 @@ export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, bu
       </div>
       <LayerToggle name="Nubes" {...clouds} />
       <LayerToggle name="Aviones" {...aircraft} />
-      <LayerToggle name="Edificios solos" {...buildings} />
+      <LayerToggle name="Techos solos" {...buildings} />
       {departments.length > 0 && (
         <select
           className="departments"
