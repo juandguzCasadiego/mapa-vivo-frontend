@@ -1,5 +1,6 @@
 import type { MultiLineString, Position } from 'geojson'
 import { readBuildings, type BuildingData, type BuildingsResponse, type Row } from './buildings'
+import type { GroupIndex, GroupRow } from './groups'
 import type { Detections, Settlement } from './useDetections'
 
 export const API_URL: string = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
@@ -79,12 +80,21 @@ export async function fetchSettlements(signal: AbortSignal): Promise<Detections<
 
 export async function fetchBuildings(signal: AbortSignal): Promise<BuildingData> {
   // El número cambia con el formato, para no leer una respuesta vieja guardada en el navegador.
-  return readBuildings(await get<BuildingsResponse>('/api/buildings?formato=3', signal))
+  return readBuildings(await get<BuildingsResponse>('/api/buildings?formato=4', signal))
 }
 
 /** Todos los edificios de una zona, por ejemplo -143/9. */
 export async function fetchBuildingArea(key: string): Promise<Row[]> {
   return (await get<{ rows: Row[] }>(`/api/buildings/${key}`)).rows
+}
+
+export function fetchGroupIndex(signal: AbortSignal): Promise<GroupIndex> {
+  return get<GroupIndex>('/api/groups', signal)
+}
+
+/** Los grupos pequeños de una zona. */
+export async function fetchGroupArea(key: string): Promise<GroupRow[]> {
+  return (await get<{ rows: GroupRow[] }>(`/api/groups/${key}`)).rows
 }
 
 /** MapLibre pide las teselas desde un worker, que necesita la dirección completa. */

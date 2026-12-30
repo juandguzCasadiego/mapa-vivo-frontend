@@ -1,12 +1,15 @@
 export interface PhotoQuality {
-  /** Parte blanca o gris clara, de 0 a 1. */
+  /** Parte que parece nube, de 0 a 1: blanca o gris clara, y lisa. */
   pale: number
   /** Cuánto cambian los píxeles respecto a sus vecinos. */
   detail: number
 }
 
-/** Con más parte clara que esto, la foto se considera tapada. En las ciudades medidas llega a 0,16. */
+/** Con más nube que esto, la foto se considera tapada. En playas, salinas y ciudades medidas llega a 0,15. */
 const CLOUDY = 0.25
+/** La arena y el agua poco profunda tienen más color que una nube, y los techos tienen más bordes. */
+const MAX_TINT = 25
+const MAX_EDGE = 12
 /** Una versión anterior debe ganar con claridad, porque suele ser más vieja. */
 const CLEARLY_BETTER = 1.5
 
@@ -20,16 +23,16 @@ export function measurePhoto(data: Uint8ClampedArray, width: number): PhotoQuali
       const at = (y * width + x) * 4
       const high = Math.max(data[at]!, data[at + 1]!, data[at + 2]!)
       const low = Math.min(data[at]!, data[at + 1]!, data[at + 2]!)
-      if (low > 140 && high - low < 45) pale++
       if (x === 0 || y === 0 || x === width - 1 || y === height - 1) continue
       const green = at + 1
       const edge =
         4 * data[green]! - data[green - 4]! - data[green + 4]! - data[green - width * 4]! - data[green + width * 4]!
+      if (low > 140 && high - low < MAX_TINT && Math.abs(edge) < MAX_EDGE) pale++
       detail += edge * edge
       inner++
     }
   }
-  return { pale: pale / (width * height), detail: inner ? detail / inner : 0 }
+  return { pale: inner ? pale / inner : 0, detail: inner ? detail / inner : 0 }
 }
 
 /** Elige la versión más nítida. Van de la más nueva a la más vieja. Devuelve null si todas están tapadas. */
