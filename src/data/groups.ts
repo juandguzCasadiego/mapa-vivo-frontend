@@ -5,7 +5,7 @@ export interface Group {
   techos: number
   /** Metros cuadrados entre todos. */
   area: number | null
-  /** Fecha de la foto, si el grupo no viene de los datos de Google. */
+  /** Fecha de la foto, si el grupo no viene de los datos de Google ni de Microsoft. */
   foto: string | null
 }
 
