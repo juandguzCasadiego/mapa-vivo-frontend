@@ -74,7 +74,7 @@ export function groupLines({ departamento, techos, area, foto }: Group): string[
       ? [`Visto en la foto del ${shortDate(new Date(foto))}`]
       : [
           `${(area ?? 0).toLocaleString('es-CO')} m² entre todos, sin otro edificio a menos de 100 m`,
-          'Según los datos de Google de 2023. No se revisa en el satélite.',
+          'Según los datos de Google y Microsoft. No se revisa en el satélite.',
         ]),
   ]
 }
