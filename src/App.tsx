@@ -153,10 +153,10 @@ export function App() {
     : groups.total === null
       ? (groups.error ?? 'Cargando')
       : zoom < ALL_BUILDINGS_ZOOM
-        ? `Acércate para ver los ${groups.total.toLocaleString('es-CO')}, de 2 a 5 techos`
+        ? `Acércate para ver los ${groups.total.toLocaleString('es-CO')}, de 2 a 20 techos`
         : !groups.complete || !settled
           ? 'Cargando esta zona'
-          : `${countInView(groups.collection, settled).toLocaleString('es-CO')} a la vista, de 2 a 5 techos`
+          : `${countInView(groups.collection, settled).toLocaleString('es-CO')} a la vista, de 2 a 20 techos`
   const settlementStatus = !settlementsOn
     ? 'Apagados'
     : settlements.data
