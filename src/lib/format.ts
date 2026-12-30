@@ -1,4 +1,5 @@
 import type { Building } from '../data/buildings'
+import type { Municipality } from '../data/coca'
 import type { Group } from '../data/groups'
 import type { Settlement } from '../data/useDetections'
 
@@ -76,6 +77,17 @@ export function groupLines({ departamento, techos, area, foto }: Group): string[
           `${(area ?? 0).toLocaleString('es-CO')} m² entre todos, sin otro edificio a menos de 100 m`,
           'Según los datos de Google y Microsoft. No se revisa en el satélite.',
         ]),
+  ]
+}
+
+export function cocaLines({ municipio, departamento, hectareas, antes, destruidos }: Municipality, year: number): string[] {
+  const number = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: n < 10 ? 1 : 0 })
+  return [
+    municipio,
+    departamento,
+    `${number(hectareas)} hectáreas de coca en ${year}, ${number(antes)} en ${year - 1}`,
+    `${number(destruidos)} laboratorios y otras instalaciones destruidos en ${year}`,
+    'Es el total del municipio. No señala ninguna casa ni finca.',
   ]
 }
 
