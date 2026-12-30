@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { areasInView, readBuildings, type BuildingsResponse } from '../src/data/buildings'
-import { buildingLines, settlementLines } from '../src/lib/format'
+import { groupAreasInView, readGroups } from '../src/data/groups'
+import { buildingLines, groupLines, settlementLines } from '../src/lib/format'
 
 it('describe un edificio solo', () => {
   const base = { departamento: 'Vaupés', area: 42, vecino: 1318, senal: 'alta' as const, enSelva: true, revisado: '2026-12-27', visto: '2026-12-27' }
@@ -47,6 +48,20 @@ it('pide solo las zonas de la vista que tocan a Colombia', () => {
   const data = readBuildings(response)
   expect(areasInView({ west: -75.6, south: 6.1, east: -74.9, north: 6.6 }, data)).toEqual(['-152/12', '-152/13', '-151/12', '-151/13', '-150/12', '-150/13'])
   expect(areasInView({ west: 10, south: 40, east: 11, north: 41 }, data)).toEqual([])
+})
+
+it('lee los grupos pequeños y pide solo las zonas de la vista', () => {
+  const [group, photo] = readGroups([[-81.47448, 12.39995, 1, 3, 250], [-81.47443, 12.40001, 1, 3, null, '2021-04-11']], ['Antioquia', 'San Andrés y Providencia'])
+  expect(group!.geometry.coordinates).toEqual([-81.47448, 12.39995])
+  expect(groupLines(group!.properties).slice(0, 3)).toEqual([
+    'Grupo de 3 techos',
+    'San Andrés y Providencia',
+    '250 m² entre todos, sin otro edificio a menos de 100 m',
+  ])
+  expect(groupLines(photo!.properties)).toEqual(['Grupo de 3 techos', 'San Andrés y Providencia', 'Visto en la foto del 11 de abril de 2021'])
+  const index = { areaDegrees: 0.5, zonas: ['-163/24', '-151/12'] }
+  expect(groupAreasInView({ west: -81.48, south: 12.39, east: -81.47, north: 12.41 }, index)).toEqual(['-163/24'])
+  expect(groupAreasInView({ west: 10, south: 40, east: 11, north: 41 }, index)).toEqual([])
 })
 
 it('describe un caserío', () => {
