@@ -1,4 +1,5 @@
 import type { Building } from '../data/buildings'
+import type { Group } from '../data/groups'
 import type { Settlement } from '../data/useDetections'
 
 const relative = new Intl.RelativeTimeFormat('es', { numeric: 'auto' })
@@ -62,6 +63,19 @@ export function buildingLines({ departamento, area, vecino, senal, enSelva, revi
     seen[senal],
     ...(visto ? [`Visto por última vez el ${date(visto)}`] : []),
     ...(revisado && revisado !== visto ? [`Revisado el ${date(revisado)}`] : []),
+  ]
+}
+
+export function groupLines({ departamento, techos, area, foto }: Group): string[] {
+  return [
+    `Grupo de ${techos} techos`,
+    departamento,
+    ...(foto
+      ? [`Visto en la foto del ${shortDate(new Date(foto))}`]
+      : [
+          `${(area ?? 0).toLocaleString('es-CO')} m² entre todos, sin otro edificio a menos de 100 m`,
+          'Según los datos de Google de 2023. No se revisa en el satélite.',
+        ]),
   ]
 }
 

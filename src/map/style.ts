@@ -102,6 +102,7 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
       type: 'geojson',
       data: EMPTY,
     },
+    groups: { type: 'geojson', data: EMPTY },
     buildings: {
       type: 'geojson',
       data: EMPTY,
@@ -142,6 +143,18 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
         'circle-opacity': 0.75,
         'circle-stroke-color': '#ffffff',
         'circle-stroke-width': 1.8,
+      },
+    },
+    {
+      id: 'groups',
+      type: 'circle',
+      source: 'groups',
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3.5, 14, 10, 18, 60],
+        'circle-color': '#ffd23f',
+        'circle-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0.9, 15, 0],
+        'circle-stroke-color': '#ffd23f',
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 0, 14, 2],
       },
     },
     {

@@ -5,10 +5,10 @@ import { dropStale, useAircraft, type AircraftView } from './data/useAircraft'
 import { useArchivePhoto, type ArchivePhoto } from './data/useArchivePhoto'
 import { useCell, type Selection } from './data/useCell'
 import { ALL_BUILDINGS_ZOOM, useBuildings } from './data/useBuildings'
-import type { Building } from './data/buildings'
+import { useGroups } from './data/useGroups'
 import { useDetections, type Detections } from './data/useDetections'
 import { useClouds } from './data/useClouds'
-import { ago, aircraftSummary, buildingLines, settlementLines, shortDate } from './lib/format'
+import { ago, aircraftSummary, buildingLines, groupLines, settlementLines, shortDate } from './lib/format'
 import { latestDailyDate } from './lib/daily'
 import { covering, distanceNm, inView } from './lib/geo'
 import { AIRCRAFT_MIN_ZOOM, CLEAN_MIN_ZOOM, DETAIL_ZOOM, SENTINEL_MIN_ZOOM, type Imagery } from './map/style'
@@ -59,7 +59,7 @@ function imageryText(imagery: Imagery, zoom: number, { cloudy, date }: ArchivePh
   return 'Foto de archivo, puede tener años'
 }
 
-function countInView(collection: Detections<Building> | null, view: Parameters<typeof inView>[1]): number {
+function countInView(collection: Detections<object> | null, view: Parameters<typeof inView>[1]): number {
   const points = (collection?.features ?? []).map(({ geometry: { coordinates } }) => ({ lon: coordinates[0]!, lat: coordinates[1]! }))
   return inView(points, view).length
 }
@@ -74,12 +74,14 @@ export function App() {
   const [cloudsOn, setCloudsOn] = useState(true)
   const [aircraftOn, setAircraftOn] = useState(true)
   const [buildingsOn, setBuildingsOn] = useState(true)
+  const [groupsOn, setGroupsOn] = useState(true)
   const [settlementsOn, setSettlementsOn] = useState(false)
   const [size, setSize] = useState<CellSize>(50)
   const [selection, setSelection] = useState<Selection | null>(null)
 
   const clouds = useClouds(cloudsOn)
   const buildings = useBuildings(settled, buildingsOn)
+  const groups = useGroups(settled, groupsOn)
   const settlements = useDetections(fetchSettlements, settlementsOn)
   const feed = useAircraft(useMemo(() => aircraftView(settled, aircraftOn), [settled, aircraftOn]))
   const aircraft = useMemo(() => dropStale(feed, now), [feed, now])
@@ -94,6 +96,7 @@ export function App() {
   useGrid(map, size)
   useCellOutline(map, cell.cell)
   usePointLayer(map, 'settlements', settlementsOn ? settlements.data : null, settlementLines)
+  usePointLayer(map, 'groups', groupsOn ? groups.collection : null, groupLines)
   usePointLayer(map, 'buildings', buildingsOn ? buildings.collection : null, buildingLines)
   useAircraftLayer(map, aircraft)
 
@@ -145,6 +148,15 @@ export function App() {
         : !buildings.complete || !settled
           ? 'Cargando esta zona'
           : `${countInView(buildings.collection, settled).toLocaleString('es-CO')} a la vista, revisión ${ago(buildings.data.updatedAt, now)}`
+  const groupStatus = !groupsOn
+    ? 'Apagados'
+    : groups.total === null
+      ? (groups.error ?? 'Cargando')
+      : zoom < ALL_BUILDINGS_ZOOM
+        ? `Acércate para ver los ${groups.total.toLocaleString('es-CO')}, de 2 a 5 techos`
+        : !groups.complete || !settled
+          ? 'Cargando esta zona'
+          : `${countInView(groups.collection, settled).toLocaleString('es-CO')} a la vista, de 2 a 5 techos`
   const settlementStatus = !settlementsOn
     ? 'Apagados'
     : settlements.data
@@ -178,6 +190,12 @@ export function App() {
           status: buildingStatus,
           problem: buildingsOn && !!buildings.error,
           onChange: setBuildingsOn,
+        }}
+        groups={{
+          on: groupsOn,
+          status: groupStatus,
+          problem: groupsOn && !!groups.error,
+          onChange: setGroupsOn,
         }}
         settlements={{
           on: settlementsOn,

@@ -13,6 +13,15 @@ it('mide las nubes y el detalle', () => {
   expect(measurePhoto(image(dot), 3).detail).toBe(1600)
 })
 
+it('no confunde la arena, el agua clara ni los techos con nubes', () => {
+  const pale = (pixels: number[][]) => measurePhoto(image(pixels), 3).pale
+  expect(pale(Array(9).fill([252, 246, 222]))).toBe(0)
+  expect(pale(Array(9).fill([160, 200, 200]))).toBe(0)
+  const roof = Array(9).fill([90, 95, 80])
+  roof[4] = [230, 230, 232]
+  expect(pale(roof)).toBe(0)
+})
+
 const clear = (detail: number) => ({ pale: 0, detail })
 const covered = { pale: 0.9, detail: 5 }
 

@@ -23,6 +23,7 @@ interface Props {
   clouds: Toggle
   aircraft: Toggle
   buildings: Toggle
+  groups: Toggle
   settlements: Toggle
   departments: Department[]
   onDepartment: (department: Department) => void
@@ -41,7 +42,7 @@ function LayerToggle({ name, on, status, problem, onChange }: Toggle & { name: s
   )
 }
 
-export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, buildings, settlements, departments, onDepartment, onGoTo }: Props) {
+export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, buildings, groups, settlements, departments, onDepartment, onGoTo }: Props) {
   const [text, setText] = useState('')
   const [invalid, setInvalid] = useState(false)
 
@@ -106,6 +107,7 @@ export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, bu
           ))}
         </select>
       )}
+      <LayerToggle name="Grupos pequeños" {...groups} />
       <LayerToggle name="Caseríos" {...settlements} />
     </footer>
   )
