@@ -49,6 +49,14 @@ export function useMap(container: RefObject<HTMLDivElement | null>): { map: MapL
       instance.addImage('plane', planeIcon(), { pixelRatio: 2 })
       setMap(instance)
     })
+    // En pantallas angostas los créditos taparían medio mapa. Quedan detrás del botón "i".
+    // MapLibre los abre al cargar las fuentes, así que se recogen después.
+    void instance.once('load', () => {
+      if (window.innerWidth > 720) return
+      const credits = instance.getContainer().querySelector('.maplibregl-ctrl-attrib')
+      credits?.classList.remove('maplibregl-compact-show')
+      credits?.removeAttribute('open')
+    })
     return () => {
       setMap(null)
       instance.remove()
