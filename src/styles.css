@@ -362,9 +362,16 @@ small {
     flex: 1;
   }
 
+  /* Dos columnas, para que los nombres no se encimen. */
   .layer {
-    flex: 1;
+    flex: 1 1 calc(50% - 8px);
     min-width: 0;
+    max-width: calc(50% - 8px);
+  }
+
+  .departments {
+    flex: 1 1 100%;
+    order: 1;
   }
 
   .cell-panel {
