@@ -1,6 +1,6 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { fetchSettlements, type CellSize } from './data/api'
+import { fetchCoca, fetchSettlements, type CellSize } from './data/api'
 import { dropStale, useAircraft, type AircraftView } from './data/useAircraft'
 import { useArchivePhoto, type ArchivePhoto } from './data/useArchivePhoto'
 import { useCell, type Selection } from './data/useCell'
@@ -11,7 +11,8 @@ import { useClouds } from './data/useClouds'
 import { ago, aircraftSummary, buildingLines, groupLines, settlementLines, shortDate } from './lib/format'
 import { latestDailyDate } from './lib/daily'
 import { covering, distanceNm, inView } from './lib/geo'
-import { AIRCRAFT_MIN_ZOOM, CLEAN_MIN_ZOOM, DETAIL_ZOOM, SENTINEL_MIN_ZOOM, type Imagery } from './map/style'
+import { AIRCRAFT_MIN_ZOOM, CLEAN_MIN_ZOOM, COCA_MAX_ZOOM, DETAIL_ZOOM, SENTINEL_MIN_ZOOM, type Imagery } from './map/style'
+import { useCocaLayer } from './map/useCocaLayer'
 import { useMap } from './map/useMap'
 import { useAircraftLayer, useCellOutline, useCloudLayers, useGrid, useImagery } from './map/useMapLayers'
 import { POINT_LAYERS, usePointLayer } from './map/usePointLayer'
@@ -76,6 +77,7 @@ export function App() {
   const [buildingsOn, setBuildingsOn] = useState(true)
   const [groupsOn, setGroupsOn] = useState(true)
   const [settlementsOn, setSettlementsOn] = useState(false)
+  const [cocaOn, setCocaOn] = useState(false)
   const [size, setSize] = useState<CellSize>(50)
   const [selection, setSelection] = useState<Selection | null>(null)
 
@@ -83,6 +85,7 @@ export function App() {
   const buildings = useBuildings(settled, buildingsOn)
   const groups = useGroups(settled, groupsOn)
   const settlements = useDetections(fetchSettlements, settlementsOn)
+  const coca = useDetections(fetchCoca, cocaOn)
   const feed = useAircraft(useMemo(() => aircraftView(settled, aircraftOn), [settled, aircraftOn]))
   const aircraft = useMemo(() => dropStale(feed, now), [feed, now])
   const cell = useCell(selection, size)
@@ -95,6 +98,7 @@ export function App() {
   useCloudLayers(map, clouds.layers, cloudsOn && imagery !== 'today')
   useGrid(map, size)
   useCellOutline(map, cell.cell)
+  useCocaLayer(map, cocaOn ? coca.data : null)
   usePointLayer(map, 'settlements', settlementsOn ? settlements.data : null, settlementLines)
   usePointLayer(map, 'groups', groupsOn ? groups.collection : null, groupLines)
   usePointLayer(map, 'buildings', buildingsOn ? buildings.collection : null, buildingLines)
@@ -113,8 +117,8 @@ export function App() {
   useEffect(() => {
     if (!map) return
     const onClick = (event: MapMouseEvent) => {
-      // Un clic en un punto abre su ficha, no una celda.
-      if (map.queryRenderedFeatures(event.point, { layers: [...POINT_LAYERS] }).length > 0) return
+      // Un clic en un punto o en un municipio abre su ficha, no una celda.
+      if (map.queryRenderedFeatures(event.point, { layers: [...POINT_LAYERS, 'coca'] }).length > 0) return
       const { lng, lat } = event.lngLat.wrap()
       goTo(lng, lat, CELL_ZOOM[size])
     }
@@ -162,6 +166,13 @@ export function App() {
     : settlements.data
       ? `${settlements.data.features.length.toLocaleString('es-CO')} en 27 zonas`
       : (settlements.error ?? 'Cargando')
+  const cocaStatus = !cocaOn
+    ? 'Apagada'
+    : !coca.data
+      ? (coca.error ?? 'Cargando')
+      : zoom >= COCA_MAX_ZOOM
+        ? 'Aléjate para verla'
+        : `${coca.data.summary.hectareas.toLocaleString('es-CO')} ha en ${coca.data.summary.municipios} municipios, ${coca.data.summary.ano}. Más oscuro, más coca`
   const imageryStatus = imageryText(imagery, zoom, photo, dailyDate)
 
   return (
@@ -203,6 +214,7 @@ export function App() {
           problem: settlementsOn && !!settlements.error,
           onChange: setSettlementsOn,
         }}
+        coca={{ on: cocaOn, status: cocaStatus, problem: cocaOn && !!coca.error, onChange: setCocaOn }}
         departments={buildingsOn ? (buildings.data?.departments ?? []) : []}
         onDepartment={({ bounds: [west, south, east, north] }) =>
           map?.fitBounds([west, south, east, north], { padding: 40, maxZoom: 13, speed: 1.6 })

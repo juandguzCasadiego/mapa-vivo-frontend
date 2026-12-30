@@ -1,5 +1,6 @@
 import type { MultiLineString, Position } from 'geojson'
 import { readBuildings, type BuildingData, type BuildingsResponse, type Row } from './buildings'
+import type { CocaData } from './coca'
 import type { GroupIndex, GroupRow } from './groups'
 import type { Detections, Settlement } from './useDetections'
 
@@ -86,6 +87,10 @@ export async function fetchBuildings(signal: AbortSignal): Promise<BuildingData>
 /** Todos los edificios de una zona, por ejemplo -143/9. */
 export async function fetchBuildingArea(key: string): Promise<Row[]> {
   return (await get<{ rows: Row[] }>(`/api/buildings/${key}`)).rows
+}
+
+export function fetchCoca(signal: AbortSignal): Promise<CocaData> {
+  return get<CocaData>('/api/coca', signal)
 }
 
 export function fetchGroupIndex(signal: AbortSignal): Promise<GroupIndex> {
