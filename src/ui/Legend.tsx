@@ -25,6 +25,7 @@ interface Props {
   buildings: Toggle
   groups: Toggle
   settlements: Toggle
+  coca: Toggle
   departments: Department[]
   onDepartment: (department: Department) => void
   onGoTo: (lon: number, lat: number) => void
@@ -42,7 +43,7 @@ function LayerToggle({ name, on, status, problem, onChange }: Toggle & { name: s
   )
 }
 
-export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, buildings, groups, settlements, departments, onDepartment, onGoTo }: Props) {
+export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, buildings, groups, settlements, coca, departments, onDepartment, onGoTo }: Props) {
   const [text, setText] = useState('')
   const [invalid, setInvalid] = useState(false)
 
@@ -109,6 +110,7 @@ export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, bu
       )}
       <LayerToggle name="Grupos pequeños" {...groups} />
       <LayerToggle name="Caseríos" {...settlements} />
+      <LayerToggle name="Coca por municipio" {...coca} />
     </footer>
   )
 }

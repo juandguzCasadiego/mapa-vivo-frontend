@@ -8,6 +8,8 @@ export const SENTINEL_MIN_ZOOM = 12
 export const DETAIL_ZOOM = 14
 /** today: foto diaria de la NASA. recent: última pasada de 10 m. archive: la más nítida, de cualquier año. */
 export type Imagery = 'today' | 'recent' | 'archive'
+/** Más cerca se verían techos sobre el color del municipio, y el dato no habla de ellos. */
+export const COCA_MAX_ZOOM = 10
 export const AIRCRAFT_MIN_ZOOM = 5
 // Sin blankTile, Esri manda un cuadro gris donde no tiene detalle y tapa el nivel anterior.
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services'
@@ -103,6 +105,7 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
       data: EMPTY,
     },
     groups: { type: 'geojson', data: EMPTY },
+    coca: { type: 'geojson', data: EMPTY, attribution: 'Coca: SIMCI, Ministerio de Justicia y Ministerio de Defensa (CC BY-SA 4.0), límites de geoBoundaries' },
     buildings: {
       type: 'geojson',
       data: EMPTY,
@@ -122,6 +125,23 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
       source: 'sentinel',
       minzoom: SENTINEL_MIN_ZOOM,
       paint: { 'raster-resampling': 'linear', 'raster-fade-duration': 200 },
+    },
+    {
+      id: 'coca',
+      type: 'fill',
+      source: 'coca',
+      maxzoom: COCA_MAX_ZOOM,
+      paint: {
+        // Un solo color, más oscuro donde hay más coca. Gris: solo laboratorios destruidos.
+        'fill-color': [
+          'case',
+          ['==', ['get', 'hectareas'], 0],
+          '#c9c9c9',
+          ['step', ['get', 'hectareas'], '#f7c6d9', 100, '#ee8fb4', 1000, '#d94f8a', 5000, '#a81c60', 10000, '#6b0a3a'],
+        ],
+        'fill-opacity': 0.7,
+        'fill-outline-color': '#ffffff',
+      },
     },
     { id: 'places', type: 'raster', source: 'places' },
     {

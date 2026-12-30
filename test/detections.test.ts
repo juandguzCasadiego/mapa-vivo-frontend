@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { areasInView, readBuildings, type BuildingsResponse } from '../src/data/buildings'
 import { groupAreasInView, readGroups } from '../src/data/groups'
-import { buildingLines, groupLines, settlementLines } from '../src/lib/format'
+import { buildingLines, cocaLines, groupLines, settlementLines } from '../src/lib/format'
 
 it('describe un edificio solo', () => {
   const base = { departamento: 'Vaupés', area: 42, vecino: 1318, senal: 'alta' as const, enSelva: true, revisado: '2026-12-27', visto: '2026-12-27' }
@@ -62,6 +62,13 @@ it('lee los grupos pequeños y pide solo las zonas de la vista', () => {
   const index = { areaDegrees: 0.5, zonas: ['-163/24', '-151/12'] }
   expect(groupAreasInView({ west: -81.48, south: 12.39, east: -81.47, north: 12.41 }, index)).toEqual(['-163/24'])
   expect(groupAreasInView({ west: 10, south: 40, east: 11, north: 41 }, index)).toEqual([])
+})
+
+it('describe la coca de un municipio sin señalar ningún lugar', () => {
+  const lines = cocaLines({ municipio: 'Tibú', departamento: 'Norte de Santander', hectareas: 25911.4, antes: 23030, destruidos: 7 }, 2024)
+  expect(lines[2]).toBe('25.911 hectáreas de coca en 2024, 23.030 en 2023')
+  expect(lines[3]).toBe('7 laboratorios y otras instalaciones destruidos en 2024')
+  expect(lines[4]).toBe('Es el total del municipio. No señala ninguna casa ni finca.')
 })
 
 it('describe un caserío', () => {
