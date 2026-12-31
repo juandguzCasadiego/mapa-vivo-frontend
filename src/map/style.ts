@@ -1,5 +1,5 @@
 import type { FeatureCollection } from 'geojson'
-import type { StyleSpecification } from 'maplibre-gl'
+import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
 import { sentinelTiles } from '../data/api'
 
 export const SELECTION = '#d81b7a'
@@ -55,11 +55,22 @@ export const CLEAN_MIN_ZOOM = 5
 export function sharpTileSize(pixelRatio: number): number {
   return pixelRatio >= 1.5 ? 128 : 181
 }
+/** Hectares from which each color applies. */
+export const COCA_CLASSES = [
+  { from: 0, color: '#f7c6d9' },
+  { from: 100, color: '#ee8fb4' },
+  { from: 1000, color: '#d94f8a' },
+  { from: 5000, color: '#a81c60' },
+  { from: 10000, color: '#6b0a3a' },
+] as const
+
 export const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
 export const baseStyle = (dailyDate: string): StyleSpecification => ({
   version: 8,
   projection: { type: 'globe' },
+  // A thin blue haze around the globe, gone once the map is close.
+  sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0] },
   sources: {
     archive: {
       type: 'raster',
@@ -137,7 +148,7 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
           'case',
           ['==', ['get', 'hectareas'], 0],
           '#c9c9c9',
-          ['step', ['get', 'hectareas'], '#f7c6d9', 100, '#ee8fb4', 1000, '#d94f8a', 5000, '#a81c60', 10000, '#6b0a3a'],
+          ['step', ['get', 'hectareas'], COCA_CLASSES[0].color, ...COCA_CLASSES.slice(1).flatMap(({ from, color }) => [from, color])] as unknown as ExpressionSpecification,
         ],
         'fill-opacity': 0.7,
         'fill-outline-color': '#ffffff',
