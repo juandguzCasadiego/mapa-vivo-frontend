@@ -97,12 +97,12 @@ export function cocaLines(
   return [
     municipio,
     departamento,
-    `${number(hectareas)} hectares of coca in ${year}, ${number(antes)} in ${year - 1}`,
+    `${number(hectareas)} ha of coca in ${year}, ${number(antes)} in ${year - 1}`,
     ...(trend ? [`Trend since ${year - 3}: ${TREND[trend.tendencia]}`] : []),
-    ...(trend && hectareas >= 1 ? [`Likely range in ${year + 1}: ${number(trend.rango[0])} to ${number(trend.rango[1])} hectares`] : []),
+    ...(trend && hectareas >= 1 ? [`Likely range in ${year + 1}: ${number(trend.rango[0])} to ${number(trend.rango[1])} ha`] : []),
     destruidos === 1
-      ? `1 lab or other facility destroyed in ${year}`
-      : `${number(destruidos)} labs and other facilities destroyed in ${year}`,
+      ? `1 lab or other site destroyed in ${year}`
+      : `${number(destruidos)} labs and other sites destroyed in ${year}`,
     'This is the total for the municipality. It does not point to any house or farm.',
   ]
 }

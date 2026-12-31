@@ -9,7 +9,8 @@ import { EMPTY } from './style'
 import { POINT_LAYERS } from './usePointLayer'
 
 /** Moves the map just enough for the whole card to fit. */
-function reveal(map: MapLibreMap, popup: Popup): void {
+function reveal(map: MapLibreMap, popup: Popup, tries = 3): void {
+  if (!popup.isOpen()) return
   const margin = 12
   const card = popup.getElement().getBoundingClientRect()
   const view = map.getContainer().getBoundingClientRect()
@@ -18,7 +19,10 @@ function reveal(map: MapLibreMap, popup: Popup): void {
   // If it does not fit, the top corner wins, because it has the name.
   const x = card.left - margin - view.left < right ? card.left - margin - view.left : right
   const y = card.top - margin - view.top < bottom ? card.top - margin - view.top : bottom
-  if (x !== 0 || y !== 0) map.panBy([x, y])
+  if (Math.abs(x) < 1 && Math.abs(y) < 1) return
+  // The card may switch sides during the move, so its place is checked again.
+  if (tries > 1) void map.once('moveend', () => reveal(map, popup, tries - 1))
+  map.panBy([x, y])
 }
 
 /** Paints the municipalities. It disappears up close, because the data says nothing about a house. */
@@ -29,7 +33,7 @@ export function useCocaLayer(map: MapLibreMap | null, data: CocaData | null): vo
 
   useEffect(() => {
     if (!map || !data) return
-    const popup = new Popup({ closeButton: true, maxWidth: '320px' })
+    const popup = new Popup({ closeButton: true, maxWidth: '280px' })
     const open = (event: MapLayerMouseEvent) => {
       const feature = event.features?.[0]
       if (!feature || map.queryRenderedFeatures(event.point, { layers: [...POINT_LAYERS] }).length > 0) return
@@ -44,9 +48,11 @@ export function useCocaLayer(map: MapLibreMap | null, data: CocaData | null): vo
       const rows = data.associations ? associationRows(data.associations, municipality.codigo) : []
       if (rows.length > 0) {
         const note = document.createElement('p')
+        note.className = 'note'
         note.textContent = ASSOCIATIONS_NOTE
         box.lastElementChild?.before(associationsTable(rows), note)
       }
+      box.style.maxHeight = `${map.getContainer().clientHeight - 80}px`
       popup.setLngLat(event.lngLat).setDOMContent(box).addTo(map)
       reveal(map, popup)
     }

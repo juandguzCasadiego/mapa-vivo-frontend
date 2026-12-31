@@ -68,15 +68,15 @@ it('reads the small groups and requests only the areas in view', () => {
 
 it('describes the coca of a municipality without pointing to any place', () => {
   const lines = cocaLines({ codigo: '54810', municipio: 'Tibú', departamento: 'Norte de Santander', hectareas: 25911.4, antes: 23030, destruidos: 7 }, 2024)
-  expect(lines[2]).toBe('25,911 hectares of coca in 2024, 23,030 in 2023')
-  expect(lines[3]).toBe('7 labs and other facilities destroyed in 2024')
+  expect(lines[2]).toBe('25,911 ha of coca in 2024, 23,030 in 2023')
+  expect(lines[3]).toBe('7 labs and other sites destroyed in 2024')
   expect(lines[4]).toBe('This is the total for the municipality. It does not point to any house or farm.')
   const one = cocaLines({ codigo: '05001', municipio: 'Medellín', departamento: 'Antioquia', hectareas: 0, antes: 0, destruidos: 1 }, 2024)
-  expect(one[3]).toBe('1 lab or other facility destroyed in 2024')
+  expect(one[3]).toBe('1 lab or other site destroyed in 2024')
   const trend = { serie: [0, 10, 5], tendencia: 'estable' as const, rango: [19839.4, 37129.6] as [number, number] }
   const withTrend = cocaLines({ codigo: '54810', municipio: 'Tibú', departamento: '', hectareas: 25911, antes: 23030, destruidos: 7 }, 2024, trend)
   expect(withTrend[3]).toBe('Trend since 2021: stable')
-  expect(withTrend[4]).toBe('Likely range in 2025: 19,839 to 37,130 hectares')
+  expect(withTrend[4]).toBe('Likely range in 2025: 19,839 to 37,130 ha')
   expect(linePoints(trend.serie)).toBe('0.0,55.0 120.0,3.0 240.0,29.0')
 })
 
@@ -86,7 +86,7 @@ it('compares a municipality with the typical ones', () => {
     municipios: { '19212': [3.2, null] },
   }
   expect(associationRows(associations, '19212')).toEqual([
-    ['To a national road', '3.2 km', '26 km', '7.1 km'],
+    ['National road, km', '3.2', '26', '7.1'],
     ['Extreme poverty', 'No data', '47%', '36%'],
   ])
   expect(associationRows(associations, '00000')).toEqual([])

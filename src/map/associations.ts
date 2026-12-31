@@ -3,15 +3,15 @@ import type { Associations } from '../data/coca'
 const number = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: value < 10 ? 1 : 0 })
 
 const FACTORS: Record<string, { label: string; write: (value: number) => string }> = {
-  via: { label: 'To a national road', write: (v) => `${number(v)} km` },
-  area: { label: 'Size', write: (v) => `${number(v)} km²` },
-  homicidios: { label: 'Homicides per 1,000 people aged 5 to 16', write: number },
-  mar: { label: 'To the sea', write: (v) => `${number(v)} km` },
-  cultivos: { label: 'Legal crops per km²', write: (v) => `${number(v)} ha` },
+  via: { label: 'National road, km', write: number },
+  area: { label: 'Size, km²', write: number },
+  homicidios: { label: 'Homicides per 1,000 aged 5 to 16', write: number },
+  mar: { label: 'Sea, km', write: number },
+  cultivos: { label: 'Legal crops, ha per km²', write: number },
   pobreza: { label: 'Extreme poverty', write: (v) => `${Math.round(v * 100)}%` },
 }
 
-export const ASSOCIATIONS_NOTE = 'Typical values in Colombia with and without coca. They go together, but do not prove a cause.'
+export const ASSOCIATIONS_NOTE = 'Compared with typical municipalities. Not proof of a cause.'
 
 /** Factor, value here, typical with coca and typical without. */
 export function associationRows({ factores, municipios }: Associations, code: string): string[][] {
@@ -38,7 +38,7 @@ export function associationsTable(rows: string[][]): HTMLElement {
       row.append(cell)
     })
   }
-  add(table.createTHead(), ['Associations', 'Here', 'With coca', 'Without'])
+  add(table.createTHead(), ['Associations', 'Here', 'With coca', 'No coca'])
   const body = table.createTBody()
   for (const row of rows) add(body, row)
   return table

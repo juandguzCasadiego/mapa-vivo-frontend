@@ -385,6 +385,7 @@ small {
 }
 
 .detection {
+  overflow-y: auto;
   color: var(--ink);
   font-size: 14px;
   line-height: 1.4;
@@ -393,7 +394,7 @@ small {
 @media (max-width: 720px) {
   .detection {
     max-height: 290px;
-    overflow-y: auto;
+    font-size: 13px;
   }
 }
 
@@ -419,7 +420,7 @@ small {
 }
 
 .associations :is(th, td) {
-  padding: 3px 0 3px 8px;
+  padding: 2px 0 2px 8px;
   border-top: 1px solid #cfcdc6;
   font-weight: 400;
   text-align: right;
@@ -429,6 +430,10 @@ small {
 .associations :is(th, td):first-child {
   padding-left: 0;
   text-align: left;
+}
+
+.detection .note {
+  font-size: 12px;
 }
 
 .associations :is(thead th, td:nth-child(2)) {
