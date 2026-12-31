@@ -11,7 +11,7 @@ setWorkerUrl(workerUrl)
 const initialHash = window.location.hash
 
 /** Creates the map once. Returns null until the style is ready. */
-export function useMap(container: RefObject<HTMLDivElement | null>): { map: MapLibreMap | null; error: string | null } {
+export function useMap(container: RefObject<HTMLDivElement | null>, credits: RefObject<HTMLElement | null>): { map: MapLibreMap | null; error: string | null } {
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [error, setError] = useState<string | null>(null)
   const failed = useRef(false)
@@ -41,27 +41,22 @@ export function useMap(container: RefObject<HTMLDivElement | null>): { map: MapL
     }
     instance.touchZoomRotate.disableRotation()
     instance.keyboard.disableRotation()
-    instance.addControl(new NavigationControl({ showCompass: false }), 'top-left')
-    instance.addControl(new GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), 'top-left')
+    instance.addControl(new NavigationControl({ showCompass: false }), 'bottom-right')
+    instance.addControl(new GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), 'bottom-right')
     instance.addControl(new ScaleControl({ maxWidth: 140 }), 'bottom-left')
-    instance.addControl(new AttributionControl({ compact: true }), 'bottom-right')
+    // The credits always show in full in the legend, so they do not cover the map.
+    const attribution = new AttributionControl({ compact: false })
+    credits.current?.append(attribution.onAdd(instance))
     instance.on('style.load', () => {
       instance.addImage('plane', planeIcon(), { pixelRatio: 2 })
       setMap(instance)
     })
-    // On narrow screens the credits would cover half the map. They stay behind the "i" button.
-    // MapLibre opens them when the sources load, so they are collapsed afterwards.
-    void instance.once('load', () => {
-      if (window.innerWidth > 720) return
-      const credits = instance.getContainer().querySelector('.maplibregl-ctrl-attrib')
-      credits?.classList.remove('maplibregl-compact-show')
-      credits?.removeAttribute('open')
-    })
     return () => {
       setMap(null)
+      attribution.onRemove()
       instance.remove()
     }
-  }, [container])
+  }, [container, credits])
 
   return { map, error }
 }
