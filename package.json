@@ -2,7 +2,7 @@
   "name": "mapa-vivo-frontend",
   "version": "0.15.0",
   "private": true,
-  "description": "Mapa global en vivo con cuadrícula de una hectárea",
+  "description": "Live global map with a grid of one hectare",
   "type": "module",
   "engines": {
     "node": ">=22"
