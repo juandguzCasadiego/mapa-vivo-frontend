@@ -9,7 +9,7 @@ export interface AircraftView {
 
 export interface AircraftState {
   items: Aircraft[]
-  /** Momento local en que llegó el lote, para calcular el avance de cada avión. */
+  /** Local time when the batch arrived, to work out how far each aircraft has moved. */
   receivedAt: number
   error: string | null
 }
@@ -18,16 +18,16 @@ type Message = { type: 'aircraft'; ageMs?: number; items: Aircraft[] } | { type:
 
 const EMPTY: AircraftState = { items: [], receivedAt: 0, error: null }
 const MAX_RETRY_MS = 30_000
-/** Pasado este tiempo la posición ya no sirve y es mejor no dibujar el avión. */
+/** After this time the position is useless and it is better not to draw the aircraft. */
 const MAX_BATCH_AGE_MS = 3 * 60_000
 
-/** Quita los aviones cuando el último lote es demasiado viejo. */
+/** Removes the aircraft when the last batch is too old. */
 export function dropStale(state: AircraftState, now: number): AircraftState {
   if (state.receivedAt === 0 || now - state.receivedAt <= MAX_BATCH_AGE_MS) return state
   return { ...EMPTY, error: state.error }
 }
 
-/** Mantiene la conexión abierta mientras haya vista. Con view en null la cierra. */
+/** Keeps the connection open while there is a view. A null view closes it. */
 export function useAircraft(view: AircraftView | null): AircraftState {
   const [state, setState] = useState<AircraftState>(EMPTY)
   const socket = useRef<WebSocket | null>(null)

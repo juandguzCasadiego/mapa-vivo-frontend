@@ -5,7 +5,7 @@ import { useAreas } from './useAreas'
 import { useDetections, type Detections } from './useDetections'
 import type { Viewport } from '../map/useViewport'
 
-/** Desde aquí se cargan todos los edificios de la vista y no solo la muestra. */
+/** From here on every building in view loads, not only the sample. */
 export const ALL_BUILDINGS_ZOOM = 10
 
 export function useBuildings(

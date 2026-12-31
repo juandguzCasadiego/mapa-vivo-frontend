@@ -4,7 +4,7 @@ import type { Detections } from '../data/useDetections'
 import { EMPTY } from './style'
 import { textBox } from './textBox'
 
-/** Capas de puntos que abren su propia ficha al hacer clic. */
+/** Point layers that open their own card on click. */
 export const POINT_LAYERS = ['settlements', 'groups', 'buildings'] as const
 
 export function usePointLayer<T extends object>(

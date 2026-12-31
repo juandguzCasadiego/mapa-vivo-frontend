@@ -4,7 +4,7 @@ import { ARCHIVES, fillTile, type Archive } from '../map/style'
 
 export interface ArchivePhoto {
   archive: Archive
-  /** Las nubes tapan todas las versiones en el centro de la vista. */
+  /** Clouds cover every version at the center of the view. */
   cloudy: boolean
   date: Date | null
 }
@@ -46,7 +46,7 @@ async function readDate(archive: Archive, lon: number, lat: number, signal: Abor
   }
 }
 
-/** Compara las versiones de la foto en el centro de la vista y busca la fecha de la elegida. */
+/** Compares the photo versions at the center of the view and finds the date of the chosen one. */
 export function useArchivePhoto(center: [number, number] | null, zoom: number): ArchivePhoto {
   const [photo, setPhoto] = useState<ArchivePhoto>(DEFAULT)
   const level = Math.min(18, Math.max(15, Math.floor(zoom) + 1))
@@ -61,7 +61,7 @@ export function useArchivePhoto(center: [number, number] | null, zoom: number): 
     const [z, x, y] = tile.split('/').map(Number) as [number, number, number]
     const choose = async () => {
       let found = await Promise.all(ARCHIVES.map((a) => measure(fillTile(a.tiles, z, x, y), signal)))
-      // Las zonas más remotas solo llegan al nivel 17.
+      // The most remote areas only reach level 17.
       if (z > 17 && !found.some(Boolean)) {
         found = await Promise.all(ARCHIVES.map((a) => measure(fillTile(a.tiles, 17, x >> 1, y >> 1), signal)))
       }
@@ -75,7 +75,7 @@ export function useArchivePhoto(center: [number, number] | null, zoom: number): 
     }
     void choose()
     return () => controller.abort()
-    // La fecha se consulta en el centro, pero solo se repite al cambiar de tesela.
+    // The date is looked up at the center, but only again when the tile changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tile])
 

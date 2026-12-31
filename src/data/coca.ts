@@ -1,23 +1,23 @@
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 
-/** Datos oficiales de un municipio entero. No describen ningún lugar en particular. */
+/** Official data of a whole municipality. It does not describe any particular place. */
 export interface Municipality {
-  /** Código del DANE. */
+  /** DANE code. */
   codigo: string
   municipio: string
   departamento: string
   hectareas: number
-  /** Hectáreas del año anterior. */
+  /** Hectares of the previous year. */
   antes: number
-  /** Laboratorios y otra infraestructura destruida ese año. */
+  /** Labs and other infrastructure destroyed that year. */
   destruidos: number
 }
 
 export interface Trend {
-  /** Hectáreas de cada año, desde 2001. */
+  /** Hectares of each year, since 2001. */
   serie: number[]
   tendencia: 'sube' | 'baja' | 'estable' | 'aparece' | 'sin coca'
-  /** Rango en el que cayeron 8 de cada 10 municipios parecidos al año siguiente. */
+  /** Range that held 8 of every 10 similar municipalities the following year. */
   rango: [low: number, high: number]
 }
 

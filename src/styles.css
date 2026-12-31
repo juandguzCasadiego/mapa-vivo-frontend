@@ -79,7 +79,7 @@ small {
   color: #fff;
 }
 
-/* Marco con coordenadas */
+/* Frame with coordinates */
 .collar {
   position: relative;
   overflow: hidden;
@@ -362,7 +362,7 @@ small {
     flex: 1;
   }
 
-  /* Dos columnas, para que los nombres no se encimen. */
+  /* Two columns, so the names do not overlap. */
   .layer {
     flex: 1 1 calc(50% - 8px);
     min-width: 0;
@@ -397,7 +397,7 @@ small {
   }
 }
 
-/* La ficha va por encima de los créditos. */
+/* The card goes above the credits. */
 .maplibregl-popup {
   z-index: 3;
 }

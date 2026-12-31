@@ -4,16 +4,16 @@ export type Signal = 'alta' | 'media' | 'baja' | 'sin revisar'
 
 export interface Building {
   departamento: string
-  /** Metros cuadrados. */
+  /** Square meters. */
   area: number
-  /** Metros hasta el edificio más cercano. */
+  /** Meters to the nearest building. */
   vecino: number
-  /** Qué tanto se distingue de un terreno vacío en las imágenes de este año. */
+  /** How well it stands out from empty land in this year's images. */
   senal: Signal
   enSelva: boolean
-  /** Última pasada en que se pudo ver el lugar sin nubes. */
+  /** Last pass in which the place was free of clouds. */
   revisado: string | null
-  /** Última pasada en que se notó con claridad. */
+  /** Last pass in which it was clearly visible. */
   visto: string | null
 }
 
@@ -38,7 +38,7 @@ export interface Department {
 export interface BuildingsResponse {
   summary: { actualizado: string }
   total: number
-  /** Lado de cada zona que se puede pedir completa. */
+  /** Side of each area that can be requested in full. */
   areaDegrees: number
   departments: Department[]
   rows: Row[]
@@ -51,15 +51,15 @@ export interface BuildingData {
   total: number
   areaDegrees: number
   departments: Department[]
-  /** Nombres en el orden que usan las filas. */
+  /** Names in the order used by the rows. */
   names: string[]
-  /** Muestra de todo el país, para ver de lejos. */
+  /** Sample of the whole country, for the far view. */
   sample: BuildingFeature[]
 }
 
 const FOREST_PERCENT = 70
 
-/** La probabilidad de que un terreno vacío se vea igual. Menos es mejor. */
+/** The probability that empty land looks the same. Lower is better. */
 export function signalOf(chance: number | null): Signal {
   if (chance === null) return 'sin revisar'
   return chance <= 0.02 ? 'alta' : chance <= 0.15 ? 'media' : 'baja'
@@ -93,7 +93,7 @@ export function readBuildings({ summary, total, areaDegrees, departments, rows }
   }
 }
 
-/** Zonas que tocan la vista y que tienen edificios colombianos cerca. */
+/** Areas that touch the view and have Colombian buildings nearby. */
 export function areasInView(
   view: { west: number; south: number; east: number; north: number },
   { areaDegrees, departments }: Pick<BuildingData, 'areaDegrees' | 'departments'>,

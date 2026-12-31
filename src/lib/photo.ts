@@ -1,16 +1,16 @@
 export interface PhotoQuality {
-  /** Parte que parece nube, de 0 a 1: blanca o gris clara, y lisa. */
+  /** Share that looks like cloud, from 0 to 1: white or light gray, and smooth. */
   pale: number
-  /** Cuánto cambian los píxeles respecto a sus vecinos. */
+  /** How much pixels differ from their neighbors. */
   detail: number
 }
 
-/** Con más nube que esto, la foto se considera tapada. En playas, salinas y ciudades medidas llega a 0,15. */
+/** With more cloud than this, the photo counts as covered. Measured beaches, salt flats and cities reach 0.15. */
 const CLOUDY = 0.25
-/** La arena y el agua poco profunda tienen más color que una nube, y los techos tienen más bordes. */
+/** Sand and shallow water have more color than a cloud, and roofs have more edges. */
 const MAX_TINT = 25
 const MAX_EDGE = 12
-/** Una versión anterior debe ganar con claridad, porque suele ser más vieja. */
+/** An earlier version must win clearly, because it is usually older. */
 const CLEARLY_BETTER = 1.5
 
 export function measurePhoto(data: Uint8ClampedArray, width: number): PhotoQuality {
@@ -35,7 +35,7 @@ export function measurePhoto(data: Uint8ClampedArray, width: number): PhotoQuali
   return { pale: inner ? pale / inner : 0, detail: inner ? detail / inner : 0 }
 }
 
-/** Elige la versión más nítida. Van de la más nueva a la más vieja. Devuelve null si todas están tapadas. */
+/** Picks the sharpest version. They go from newest to oldest. Returns null if all are covered. */
 export function bestPhoto(options: (PhotoQuality | null)[]): number | null {
   let best: number | null = null
   options.forEach((option, index) => {
@@ -53,7 +53,7 @@ export function tileAt(lon: number, lat: number, z: number): [x: number, y: numb
   return [Math.floor((wrapped / 360) * size), Math.floor(y * size)]
 }
 
-/** Esri escribe la fecha como 20231021. */
+/** Esri writes the date as 20231021. */
 export function photoDate(value: number | null | undefined): Date | null {
   const match = /^(\d{4})(\d{2})(\d{2})$/.exec(String(value ?? ''))
   return match ? new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))) : null

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-/** Descarga zonas completas a medida que entran en la vista. `wanted` lleva las claves separadas por espacios. */
+/** Downloads whole areas as they come into view. `wanted` holds the keys separated by spaces. */
 export function useAreas<T>(wanted: string, load: (key: string) => Promise<T[]>): { features: T[]; complete: boolean } {
   const requested = useRef(new Set<string>())
   const [loaded, setLoaded] = useState<ReadonlyMap<string, T[]>>(new Map())
@@ -12,7 +12,7 @@ export function useAreas<T>(wanted: string, load: (key: string) => Promise<T[]>)
       requested.current.add(key)
       load(key)
         .then((features) => setLoaded((before) => new Map(before).set(key, features)))
-        // Si una zona falla, se vuelve a pedir al mover el mapa.
+        // If an area fails, it is requested again when the map moves.
         .catch(() => requested.current.delete(key))
     }
   }, [wanted, load])

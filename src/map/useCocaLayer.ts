@@ -8,20 +8,20 @@ import { textBox } from './textBox'
 import { EMPTY } from './style'
 import { POINT_LAYERS } from './usePointLayer'
 
-/** Corre el mapa lo justo para que la ficha quepa entera. */
+/** Moves the map just enough for the whole card to fit. */
 function reveal(map: MapLibreMap, popup: Popup): void {
   const margin = 12
   const card = popup.getElement().getBoundingClientRect()
   const view = map.getContainer().getBoundingClientRect()
   const right = Math.max(card.right + margin - view.right, 0)
   const bottom = Math.max(card.bottom + margin - view.bottom, 0)
-  // Si no cabe, manda la esquina de arriba, donde está el nombre.
+  // If it does not fit, the top corner wins, because it has the name.
   const x = card.left - margin - view.left < right ? card.left - margin - view.left : right
   const y = card.top - margin - view.top < bottom ? card.top - margin - view.top : bottom
   if (x !== 0 || y !== 0) map.panBy([x, y])
 }
 
-/** Pinta los municipios. De cerca desaparece, porque el dato no sirve para mirar una casa. */
+/** Paints the municipalities. It disappears up close, because the data says nothing about a house. */
 export function useCocaLayer(map: MapLibreMap | null, data: CocaData | null): void {
   useEffect(() => {
     map?.getSource<GeoJSONSource>('coca')?.setData(data?.municipalities ?? EMPTY)
