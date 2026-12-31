@@ -21,7 +21,15 @@ export interface Trend {
   rango: [low: number, high: number]
 }
 
+/** Values of each municipality, in the order of `factores`, next to the typical ones. */
+export interface Associations {
+  factores: { clave: string; con_coca: number; sin_coca: number }[]
+  municipios: Record<string, (number | null)[]>
+}
+
 export interface CocaData {
+  /** Missing while the server still runs an older version. */
+  associations?: Associations
   trends: { resumen: { desde: number; ano: number }; municipios: Record<string, Trend> }
   summary: { ano: number; hectareas: number; municipios: number; destruidos: number }
   municipalities: FeatureCollection<Polygon | MultiPolygon, Municipality>

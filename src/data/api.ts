@@ -90,7 +90,7 @@ export async function fetchBuildingArea(key: string): Promise<Row[]> {
 }
 
 export function fetchCoca(signal: AbortSignal): Promise<CocaData> {
-  return get<CocaData>('/api/coca?formato=2', signal)
+  return get<CocaData>('/api/coca?formato=3', signal)
 }
 
 export function fetchGroupIndex(signal: AbortSignal): Promise<GroupIndex> {
