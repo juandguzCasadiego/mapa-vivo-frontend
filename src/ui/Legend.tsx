@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { parseCoordinates } from '../lib/geo'
 import type { Department } from '../data/buildings'
-import type { Imagery } from '../map/style'
+import { COCA_CLASSES, type Imagery } from '../map/style'
+import { Symbol, type SymbolName } from './Symbol'
 
 const IMAGERY: { value: Imagery; label: string }[] = [
   { value: 'today', label: 'Today' },
@@ -17,6 +18,7 @@ interface Toggle {
 }
 
 interface Props {
+  credits: RefObject<HTMLDivElement | null>
   imagery: Imagery
   onImagery: (imagery: Imagery) => void
   imageryStatus: string
@@ -31,21 +33,42 @@ interface Props {
   onGoTo: (lon: number, lat: number) => void
 }
 
-function LayerToggle({ name, on, status, problem, onChange }: Toggle & { name: string }) {
+function Layer({ name, symbol, on, status, problem, onChange, children }: Toggle & { name: string; symbol: SymbolName; children?: ReactNode }) {
   return (
-    <label className="layer">
-      <input type="checkbox" checked={on} onChange={(event) => onChange(event.target.checked)} />
-      <span>
-        <strong>{name}</strong>
-        <small className={problem ? 'problem' : undefined}>{status}</small>
-      </span>
-    </label>
+    <li className="layer" data-on={on}>
+      <label>
+        <Symbol name={symbol} />
+        <span className="layer-text">
+          <strong>{name}</strong>
+          <small className={problem ? 'problem' : undefined}>{status}</small>
+        </span>
+        <input type="checkbox" role="switch" checked={on} onChange={(event) => onChange(event.target.checked)} />
+      </label>
+      {children}
+    </li>
   )
 }
 
-export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, buildings, groups, settlements, coca, departments, onDepartment, onGoTo }: Props) {
+/** Hectares behind each color, from least to most. */
+function CocaScale() {
+  return (
+    <div className="scale" role="img" aria-label="Color scale, from under 100 hectares to over 10,000">
+      {COCA_CLASSES.map(({ from, color }) => (
+        <span key={from}>
+          <i style={{ background: color }} />
+          {from === 0 ? '<100' : from >= 1000 ? `${from / 1000}k` : from}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+export function Legend({ credits, imagery, onImagery, imageryStatus, clouds, aircraft, buildings, groups, settlements, coca, departments, onDepartment, onGoTo }: Props) {
   const [text, setText] = useState('')
   const [invalid, setInvalid] = useState(false)
+  // Only matters on narrow screens, where the layers fold away.
+  const [open, setOpen] = useState(false)
+  const active = [clouds, aircraft, buildings, groups, settlements, coca].filter(({ on }) => on).length
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -55,8 +78,13 @@ export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, bu
   }
 
   return (
-    <footer className="legend">
-      <h1>Mapa Vivo</h1>
+    <aside className="legend" data-open={open} aria-label="Map legend">
+      <header>
+        <h1>Mapa Vivo</h1>
+        <button type="button" className="fold" aria-expanded={open} aria-controls="layers" onClick={() => setOpen(!open)}>
+          {open ? 'Hide layers' : `Layers (${active})`}
+        </button>
+      </header>
       <form onSubmit={submit} noValidate>
         <label htmlFor="coordinates">Latitude and longitude</label>
         <div className="field">
@@ -77,8 +105,9 @@ export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, bu
           </small>
         )}
       </form>
-      <div className="imagery">
-        <div className="switch" role="group" aria-label="Ground imagery">
+      <section className="imagery">
+        <h2>Ground image</h2>
+        <div className="switch" role="group" aria-label="Ground image">
           {IMAGERY.map(({ value, label }) => (
             <button key={value} type="button" aria-pressed={imagery === value} onClick={() => onImagery(value)}>
               {label}
@@ -86,31 +115,43 @@ export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, bu
           ))}
         </div>
         <small>{imageryStatus}</small>
+      </section>
+      <div className="layers" id="layers">
+        <h2>Live, worldwide</h2>
+        <ul>
+          <Layer name="Clouds" symbol="clouds" {...clouds} />
+          <Layer name="Aircraft" symbol="aircraft" {...aircraft} />
+        </ul>
+        <h2>Colombia</h2>
+        <ul>
+          <Layer name="Isolated roofs" symbol="buildings" {...buildings}>
+            {departments.length > 0 && (
+              <select
+                className="departments"
+                aria-label="Go to a department"
+                value=""
+                onChange={(event) => {
+                  const chosen = departments.find((d) => d.name === event.target.value)
+                  if (chosen) onDepartment(chosen)
+                }}
+              >
+                <option value="">Go to a department</option>
+                {departments.map(({ name, count }) => (
+                  <option key={name} value={name}>
+                    {`${name} (${count.toLocaleString('en-US')})`}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Layer>
+          <Layer name="Small groups" symbol="groups" {...groups} />
+          <Layer name="Settlements" symbol="settlements" {...settlements} />
+          <Layer name="Coca by municipality" symbol="coca" {...coca}>
+            {coca.on && <CocaScale />}
+          </Layer>
+        </ul>
       </div>
-      <LayerToggle name="Clouds" {...clouds} />
-      <LayerToggle name="Aircraft" {...aircraft} />
-      <LayerToggle name="Isolated roofs" {...buildings} />
-      {departments.length > 0 && (
-        <select
-          className="departments"
-          aria-label="Go to a department"
-          value=""
-          onChange={(event) => {
-            const chosen = departments.find((d) => d.name === event.target.value)
-            if (chosen) onDepartment(chosen)
-          }}
-        >
-          <option value="">Go to a department</option>
-          {departments.map(({ name, count }) => (
-            <option key={name} value={name}>
-              {`${name} (${count})`}
-            </option>
-          ))}
-        </select>
-      )}
-      <LayerToggle name="Small groups" {...groups} />
-      <LayerToggle name="Settlements" {...settlements} />
-      <LayerToggle name="Coca by municipality" {...coca} />
-    </footer>
+      <div className="credits" ref={credits} />
+    </aside>
   )
 }
