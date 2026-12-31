@@ -33,7 +33,7 @@ function useNow(intervalMs: number): number {
   return now
 }
 
-const isNarrow = () => window.matchMedia('(max-width: 720px)').matches
+const isNarrow = () => window.matchMedia('(max-width: 760px)').matches
 
 /** Centers the cell. On narrow screens it moves up so the panel does not cover it. */
 function frame(map: MapLibreMap, lon: number, lat: number, zoom: number): void {
@@ -67,7 +67,8 @@ function countInView(collection: Detections<object> | null, view: Parameters<typ
 
 export function App() {
   const container = useRef<HTMLDivElement>(null)
-  const { map, error: mapError } = useMap(container)
+  const credits = useRef<HTMLDivElement>(null)
+  const { map, error: mapError } = useMap(container, credits)
   const { live, settled } = useViewport(map)
   const now = useNow(30_000)
 
@@ -152,7 +153,7 @@ export function App() {
       : cocaInView
         ? 'Hidden while coca is showing'
       : zoom < ALL_BUILDINGS_ZOOM
-        ? `Zoom in to see all ${buildings.data.total.toLocaleString('en-US')} in Colombia`
+        ? `Zoom in to see all ${buildings.data.total.toLocaleString('en-US')}`
         : !buildings.complete || !settled
           ? 'Loading this area'
           : `${countInView(buildings.collection, settled).toLocaleString('en-US')} in view, checked ${ago(buildings.data.updatedAt, now)}`
@@ -163,10 +164,10 @@ export function App() {
       : cocaInView
         ? 'Hidden while coca is showing'
       : zoom < ALL_BUILDINGS_ZOOM
-        ? `Zoom in to see all ${groups.total.toLocaleString('en-US')}, with 2 to 20 roofs`
+        ? `Zoom in to see all ${groups.total.toLocaleString('en-US')}`
         : !groups.complete || !settled
           ? 'Loading this area'
-          : `${countInView(groups.collection, settled).toLocaleString('en-US')} in view, with 2 to 20 roofs`
+          : `${countInView(groups.collection, settled).toLocaleString('en-US')} in view, 2 to 20 roofs each`
   const settlementStatus = !settlementsOn
     ? 'Off'
     : cocaInView
@@ -180,7 +181,7 @@ export function App() {
       ? (coca.error ?? 'Loading')
       : zoom >= COCA_MAX_ZOOM
         ? 'Zoom out to see it'
-        : `${coca.data.summary.hectareas.toLocaleString('en-US')} ha in ${coca.data.summary.municipios} municipalities, ${coca.data.summary.ano}. Darker means more coca`
+        : `${coca.data.summary.hectareas.toLocaleString('en-US')} hectares in ${coca.data.summary.ano}`
   const imageryStatus = imageryText(imagery, zoom, photo, dailyDate)
 
   return (
@@ -194,6 +195,7 @@ export function App() {
         )}
       </main>
       <Legend
+        credits={credits}
         imagery={imagery}
         onImagery={setImagery}
         imageryStatus={imageryStatus}
