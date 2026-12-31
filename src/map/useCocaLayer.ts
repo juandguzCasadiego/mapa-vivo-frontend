@@ -2,6 +2,7 @@ import { Popup, type GeoJSONSource, type Map as MapLibreMap, type MapLayerMouseE
 import { useEffect } from 'react'
 import type { CocaData, Municipality } from '../data/coca'
 import { cocaLines } from '../lib/format'
+import { ASSOCIATIONS_NOTE, associationRows, associationsTable } from './associations'
 import { sparkline } from './sparkline'
 import { textBox } from './textBox'
 import { EMPTY } from './style'
@@ -28,7 +29,7 @@ export function useCocaLayer(map: MapLibreMap | null, data: CocaData | null): vo
 
   useEffect(() => {
     if (!map || !data) return
-    const popup = new Popup({ closeButton: true, maxWidth: '280px' })
+    const popup = new Popup({ closeButton: true, maxWidth: '320px' })
     const open = (event: MapLayerMouseEvent) => {
       const feature = event.features?.[0]
       if (!feature || map.queryRenderedFeatures(event.point, { layers: [...POINT_LAYERS] }).length > 0) return
@@ -39,6 +40,12 @@ export function useCocaLayer(map: MapLibreMap | null, data: CocaData | null): vo
         const from = data.trends.resumen.desde
         const label = `Hectáreas de coca en ${municipality.municipio} de ${from} a ${data.trends.resumen.ano}`
         box.children[1]?.after(sparkline(trend.serie, from, label))
+      }
+      const rows = data.associations ? associationRows(data.associations, municipality.codigo) : []
+      if (rows.length > 0) {
+        const note = document.createElement('p')
+        note.textContent = ASSOCIATIONS_NOTE
+        box.lastElementChild?.before(associationsTable(rows), note)
       }
       popup.setLngLat(event.lngLat).setDOMContent(box).addTo(map)
       reveal(map, popup)

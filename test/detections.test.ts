@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { areasInView, readBuildings, type BuildingsResponse } from '../src/data/buildings'
+import { associationRows } from '../src/map/associations'
 import { linePoints } from '../src/map/sparkline'
 import { groupAreasInView, readGroups } from '../src/data/groups'
 import { buildingLines, cocaLines, groupLines, settlementLines } from '../src/lib/format'
@@ -76,6 +77,18 @@ it('describe la coca de un municipio sin señalar ningún lugar', () => {
   const withTrend = cocaLines({ codigo: '54810', municipio: 'Tibú', departamento: '', hectareas: 25911, antes: 23030, destruidos: 7 }, 2024, trend)
   expect(withTrend[4]).toBe('Rango probable en 2025: 19.839 a 37.130 hectáreas')
   expect(linePoints(trend.serie)).toBe('0.0,55.0 120.0,3.0 240.0,29.0')
+})
+
+it('compares a municipality with the typical ones', () => {
+  const associations = {
+    factores: [{ clave: 'via', con_coca: 25.6, sin_coca: 7.1 }, { clave: 'pobreza', con_coca: 0.473, sin_coca: 0.361 }],
+    municipios: { '19212': [3.2, null] },
+  }
+  expect(associationRows(associations, '19212')).toEqual([
+    ['To a national road', '3.2 km', '26 km', '7.1 km'],
+    ['Extreme poverty', 'No data', '47%', '36%'],
+  ])
+  expect(associationRows(associations, '00000')).toEqual([])
 })
 
 it('describe un caserío', () => {
