@@ -38,7 +38,7 @@ export function useCocaLayer(map: MapLibreMap | null, data: CocaData | null): vo
       const box = textBox(cocaLines(municipality, data.summary.ano, trend))
       if (trend) {
         const from = data.trends.resumen.desde
-        const label = `Hectáreas de coca en ${municipality.municipio} de ${from} a ${data.trends.resumen.ano}`
+        const label = `Hectares of coca in ${municipality.municipio} from ${from} to ${data.trends.resumen.ano}`
         box.children[1]?.after(sparkline(trend.serie, from, label))
       }
       const rows = data.associations ? associationRows(data.associations, municipality.codigo) : []
