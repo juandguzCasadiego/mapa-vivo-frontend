@@ -74,7 +74,7 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
       tiles: [dailyTiles(dailyDate)],
       tileSize: sharpTileSize(window.devicePixelRatio),
       maxzoom: 9,
-      attribution: 'Foto diaria: NASA GIBS, NOAA-20 VIIRS',
+      attribution: 'Daily photo: NASA GIBS, NOAA-20 VIIRS',
     },
     clean: {
       type: 'raster',
@@ -91,7 +91,7 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
       tileSize: 512,
       minzoom: 11,
       maxzoom: 14,
-      attribution: 'Contiene datos modificados de Copernicus Sentinel',
+      attribution: 'Contains modified Copernicus Sentinel data',
     },
     places: {
       type: 'raster',
