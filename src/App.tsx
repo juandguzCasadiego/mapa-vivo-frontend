@@ -98,10 +98,12 @@ export function App() {
   useCloudLayers(map, clouds.layers, cloudsOn && imagery !== 'today')
   useGrid(map, size)
   useCellOutline(map, cell.cell)
+  // Mientras se ven los municipios se ocultan los techos: los taparían, y un dato no explica al otro.
+  const cocaInView = cocaOn && (settled?.zoom ?? 0) < COCA_MAX_ZOOM
   useCocaLayer(map, cocaOn ? coca.data : null)
-  usePointLayer(map, 'settlements', settlementsOn ? settlements.data : null, settlementLines)
-  usePointLayer(map, 'groups', groupsOn ? groups.collection : null, groupLines)
-  usePointLayer(map, 'buildings', buildingsOn ? buildings.collection : null, buildingLines)
+  usePointLayer(map, 'settlements', settlementsOn && !cocaInView ? settlements.data : null, settlementLines)
+  usePointLayer(map, 'groups', groupsOn && !cocaInView ? groups.collection : null, groupLines)
+  usePointLayer(map, 'buildings', buildingsOn && !cocaInView ? buildings.collection : null, buildingLines)
   useAircraftLayer(map, aircraft)
 
   const goTo = useCallback(
@@ -147,6 +149,8 @@ export function App() {
     ? 'Apagados'
     : !buildings.data
       ? (buildings.error ?? 'Cargando')
+      : cocaInView
+        ? 'Ocultos mientras ves la coca'
       : zoom < ALL_BUILDINGS_ZOOM
         ? `Acércate para ver los ${buildings.data.total.toLocaleString('es-CO')} de Colombia`
         : !buildings.complete || !settled
@@ -156,6 +160,8 @@ export function App() {
     ? 'Apagados'
     : groups.total === null
       ? (groups.error ?? 'Cargando')
+      : cocaInView
+        ? 'Ocultos mientras ves la coca'
       : zoom < ALL_BUILDINGS_ZOOM
         ? `Acércate para ver los ${groups.total.toLocaleString('es-CO')}, de 2 a 20 techos`
         : !groups.complete || !settled
@@ -163,6 +169,8 @@ export function App() {
           : `${countInView(groups.collection, settled).toLocaleString('es-CO')} a la vista, de 2 a 20 techos`
   const settlementStatus = !settlementsOn
     ? 'Apagados'
+    : cocaInView
+      ? 'Ocultos mientras ves la coca'
     : settlements.data
       ? `${settlements.data.features.length.toLocaleString('es-CO')} en 27 zonas`
       : (settlements.error ?? 'Cargando')
