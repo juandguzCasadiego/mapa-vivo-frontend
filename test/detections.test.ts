@@ -70,6 +70,8 @@ it('describe la coca de un municipio sin señalar ningún lugar', () => {
   expect(lines[2]).toBe('25.911 hectáreas de coca en 2024, 23.030 en 2023')
   expect(lines[3]).toBe('7 laboratorios y otras instalaciones destruidos en 2024')
   expect(lines[4]).toBe('Es el total del municipio. No señala ninguna casa ni finca.')
+  const una = cocaLines({ codigo: '05001', municipio: 'Medellín', departamento: 'Antioquia', hectareas: 0, antes: 0, destruidos: 1 }, 2024)
+  expect(una[3]).toBe('1 laboratorio u otra instalación destruida en 2024')
   const trend = { serie: [0, 10, 5], tendencia: 'estable' as const, rango: [19839.4, 37129.6] as [number, number] }
   const withTrend = cocaLines({ codigo: '54810', municipio: 'Tibú', departamento: '', hectareas: 25911, antes: 23030, destruidos: 7 }, 2024, trend)
   expect(withTrend[4]).toBe('Rango probable en 2025: 19.839 a 37.130 hectáreas')
