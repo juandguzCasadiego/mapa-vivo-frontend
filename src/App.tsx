@@ -35,7 +35,7 @@ function useNow(intervalMs: number): number {
 
 const isNarrow = () => window.matchMedia('(max-width: 720px)').matches
 
-/** Centra la celda. En pantallas angostas la sube para que el panel no la tape. */
+/** Centers the cell. On narrow screens it moves up so the panel does not cover it. */
 function frame(map: MapLibreMap, lon: number, lat: number, zoom: number): void {
   const lift = isNarrow() ? map.getContainer().clientHeight * 0.3 : 0
   map.flyTo({ center: [lon, lat], zoom, speed: 1.6, offset: [0, -lift] })
@@ -50,14 +50,14 @@ function aircraftView(view: Viewport | null, enabled: boolean): AircraftView | n
 
 function imageryText(imagery: Imagery, zoom: number, { cloudy, date }: ArchivePhoto, dailyDate: string): string {
   if (imagery !== 'archive') {
-    if (imagery === 'recent' && zoom >= SENTINEL_MIN_ZOOM) return 'Pasada más despejada de los últimos 6 meses, 10 m'
+    if (imagery === 'recent' && zoom >= SENTINEL_MIN_ZOOM) return 'Clearest pass of the last 6 months, 10 m'
     const daily = `NASA, ${shortDate(new Date(dailyDate))}, 250 m`
-    return imagery === 'recent' ? `${daily}. Acércate para ver 10 m` : daily
+    return imagery === 'recent' ? `${daily}. Zoom in for 10 m` : daily
   }
-  if (cloudy) return 'Aquí la foto nítida tiene nubes. Mosaico de 2025, 10 m'
-  if (zoom >= CLEAN_MIN_ZOOM && zoom < DETAIL_ZOOM) return 'Mosaico sin nubes de 2025, 10 m'
-  if (zoom >= DETAIL_ZOOM && date) return `Foto del ${shortDate(date)}`
-  return 'Foto de archivo, puede tener años'
+  if (cloudy) return 'The sharp photo is cloudy here. 2025 mosaic, 10 m'
+  if (zoom >= CLEAN_MIN_ZOOM && zoom < DETAIL_ZOOM) return 'Cloudless mosaic of 2025, 10 m'
+  if (zoom >= DETAIL_ZOOM && date) return `Photo from ${shortDate(date)}`
+  return 'Archive photo, may be years old'
 }
 
 function countInView(collection: Detections<object> | null, view: Parameters<typeof inView>[1]): number {
@@ -94,11 +94,11 @@ export function App() {
   const photo = useArchivePhoto(closeUp ? settled.center : null, settled?.zoom ?? 0)
   const dailyDate = latestDailyDate(settled?.center[0] ?? -60, now)
   useImagery(map, imagery, photo, dailyDate)
-  // La foto diaria ya trae sus propias nubes.
+  // The daily photo already has its own clouds.
   useCloudLayers(map, clouds.layers, cloudsOn && imagery !== 'today')
   useGrid(map, size)
   useCellOutline(map, cell.cell)
-  // Mientras se ven los municipios se ocultan los techos: los taparían, y un dato no explica al otro.
+  // Roofs are hidden while municipalities show: they would cover them, and neither explains the other.
   const cocaInView = cocaOn && (settled?.zoom ?? 0) < COCA_MAX_ZOOM
   useCocaLayer(map, cocaOn ? coca.data : null)
   usePointLayer(map, 'settlements', settlementsOn && !cocaInView ? settlements.data : null, settlementLines)
@@ -119,7 +119,7 @@ export function App() {
   useEffect(() => {
     if (!map) return
     const onClick = (event: MapMouseEvent) => {
-      // Un clic en un punto o en un municipio abre su ficha, no una celda.
+      // A click on a point or a municipality opens its card, not a cell.
       if (map.queryRenderedFeatures(event.point, { layers: [...POINT_LAYERS, 'coca'] }).length > 0) return
       const { lng, lat } = event.lngLat.wrap()
       goTo(lng, lat, CELL_ZOOM[size])
@@ -136,51 +136,51 @@ export function App() {
   const zoom = settled?.zoom ?? 0
   const cloud = settled ? covering(clouds.layers, settled.center) : undefined
   const cloudStatus = !cloudsOn
-    ? 'Apagadas'
+    ? 'Off'
     : imagery === 'today'
-    ? 'Ya salen en la foto del día'
-    : (clouds.error ?? (cloud ? `${cloud.name}, ${ago(cloud.capturedAt, now)}` : clouds.layers.length ? 'Sin satélite en esta zona' : 'Cargando'))
+    ? 'Already in the daily photo'
+    : (clouds.error ?? (cloud ? `${cloud.name}, ${ago(cloud.capturedAt, now)}` : clouds.layers.length ? 'No satellite over this area' : 'Loading'))
   const aircraftStatus = !aircraftOn
-    ? 'Apagados'
+    ? 'Off'
     : zoom < AIRCRAFT_MIN_ZOOM
-      ? 'Acerca el mapa para verlos'
+      ? 'Zoom in to see them'
       : aircraftSummary({ ...aircraft, visible: settled ? inView(aircraft.items, settled).length : 0 }, now)
   const buildingStatus = !buildingsOn
-    ? 'Apagados'
+    ? 'Off'
     : !buildings.data
-      ? (buildings.error ?? 'Cargando')
+      ? (buildings.error ?? 'Loading')
       : cocaInView
-        ? 'Ocultos mientras ves la coca'
+        ? 'Hidden while coca is showing'
       : zoom < ALL_BUILDINGS_ZOOM
-        ? `Acércate para ver los ${buildings.data.total.toLocaleString('es-CO')} de Colombia`
+        ? `Zoom in to see all ${buildings.data.total.toLocaleString('en-US')} in Colombia`
         : !buildings.complete || !settled
-          ? 'Cargando esta zona'
-          : `${countInView(buildings.collection, settled).toLocaleString('es-CO')} a la vista, revisión ${ago(buildings.data.updatedAt, now)}`
+          ? 'Loading this area'
+          : `${countInView(buildings.collection, settled).toLocaleString('en-US')} in view, checked ${ago(buildings.data.updatedAt, now)}`
   const groupStatus = !groupsOn
-    ? 'Apagados'
+    ? 'Off'
     : groups.total === null
-      ? (groups.error ?? 'Cargando')
+      ? (groups.error ?? 'Loading')
       : cocaInView
-        ? 'Ocultos mientras ves la coca'
+        ? 'Hidden while coca is showing'
       : zoom < ALL_BUILDINGS_ZOOM
-        ? `Acércate para ver los ${groups.total.toLocaleString('es-CO')}, de 2 a 20 techos`
+        ? `Zoom in to see all ${groups.total.toLocaleString('en-US')}, with 2 to 20 roofs`
         : !groups.complete || !settled
-          ? 'Cargando esta zona'
-          : `${countInView(groups.collection, settled).toLocaleString('es-CO')} a la vista, de 2 a 20 techos`
+          ? 'Loading this area'
+          : `${countInView(groups.collection, settled).toLocaleString('en-US')} in view, with 2 to 20 roofs`
   const settlementStatus = !settlementsOn
-    ? 'Apagados'
+    ? 'Off'
     : cocaInView
-      ? 'Ocultos mientras ves la coca'
+      ? 'Hidden while coca is showing'
     : settlements.data
-      ? `${settlements.data.features.length.toLocaleString('es-CO')} en 27 zonas`
-      : (settlements.error ?? 'Cargando')
+      ? `${settlements.data.features.length.toLocaleString('en-US')} in 27 areas`
+      : (settlements.error ?? 'Loading')
   const cocaStatus = !cocaOn
-    ? 'Apagada'
+    ? 'Off'
     : !coca.data
-      ? (coca.error ?? 'Cargando')
+      ? (coca.error ?? 'Loading')
       : zoom >= COCA_MAX_ZOOM
-        ? 'Aléjate para verla'
-        : `${coca.data.summary.hectareas.toLocaleString('es-CO')} ha en ${coca.data.summary.municipios} municipios, ${coca.data.summary.ano}. Más oscuro, más coca`
+        ? 'Zoom out to see it'
+        : `${coca.data.summary.hectareas.toLocaleString('en-US')} ha in ${coca.data.summary.municipios} municipalities, ${coca.data.summary.ano}. Darker means more coca`
   const imageryStatus = imageryText(imagery, zoom, photo, dailyDate)
 
   return (
