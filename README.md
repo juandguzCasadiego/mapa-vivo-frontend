@@ -38,7 +38,7 @@ Every change to `main` is published on GitHub Pages once these two repository se
 ```
 src/data   calls to the backend and aircraft connection
 src/map    MapLibre style, layers and view
-src/ui     frame, legend and cell panel
+src/ui     striped border, legend, layer symbols and cell panel
 src/lib    calculations and texts
 ```
 
