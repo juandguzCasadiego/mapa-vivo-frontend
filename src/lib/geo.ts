@@ -3,10 +3,10 @@ import type { Aircraft } from '../data/api'
 
 const EARTH_RADIUS_M = 6_371_000
 const RAD = Math.PI / 180
-/** Tras este tiempo sin datos el avión se queda quieto en vez de inventar su ruta. */
+/** After this time without data the aircraft stands still instead of making up its route. */
 const MAX_PROJECTION_S = 60
 
-/** Posición estimada según rumbo y velocidad, para que el avión avance entre lotes. */
+/** Position estimated from heading and speed, so the aircraft moves between batches. */
 export function advance(plane: Aircraft, seconds: number): [number, number] {
   if (!plane.speed || plane.heading === null || plane.altitude === 0) return [plane.lon, plane.lat]
   const distance = (plane.speed / 3.6) * Math.min(Math.max(seconds, 0), MAX_PROJECTION_S)
@@ -37,13 +37,13 @@ export function covering<T extends { bounds: Bounds }>(layers: T[], [lon, lat]: 
   return layers.find(({ bounds: [w, s, e, n] }) => wrapped >= w && wrapped <= e && lat >= s && lat <= n)
 }
 
-/** Aviones dentro de la vista. La consulta trae una zona más amplia. */
+/** Aircraft inside the view. The query brings a wider area. */
 export function inView<T extends { lon: number; lat: number }>(
   items: T[],
   view: { west: number; south: number; east: number; north: number },
 ): T[] {
   return items.filter(({ lon, lat }) => {
-    // La vista puede pasar de 180° cuando se da la vuelta al mundo.
+    // The view can go past 180° after going around the world.
     const fromWest = (((lon - view.west) % 360) + 360) % 360
     return fromWest <= view.east - view.west && lat >= view.south && lat <= view.north
   })
@@ -56,7 +56,7 @@ export function distanceNm([lon1, lat1]: [number, number], [lon2, lat2]: [number
   return (2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(a)))) / 1852
 }
 
-/** Lee "4.711, -74.072" o "4.711 -74.072". Primero la latitud, como en Google Maps. */
+/** Reads "4.711, -74.072" or "4.711 -74.072". Latitude first, as in Google Maps. */
 export function parseCoordinates(text: string): { lat: number; lon: number } | null {
   const match = /^\s*(-?\d+(?:\.\d+)?)\s*°?\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*°?\s*$/.exec(text)
   if (!match) return null
@@ -67,7 +67,7 @@ export function parseCoordinates(text: string): { lat: number; lon: number } | n
 
 const STEPS = [30, 10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0005, 0.0002, 0.0001]
 
-/** Valores redondos entre dos coordenadas, sin pasar de la cantidad pedida. */
+/** Round values between two coordinates, up to the requested amount. */
 export function ticks(from: number, to: number, max: number): { values: number[]; decimals: number } {
   const span = to - from
   const step = STEPS.findLast((s) => span / s <= max) ?? STEPS[0]!

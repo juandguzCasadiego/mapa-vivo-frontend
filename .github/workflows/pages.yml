@@ -1,4 +1,4 @@
-name: Publicar
+name: Publish
 on:
   push:
     branches: [main]
@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   publish:
-    # Espera a que exista la dirección del backend: sin ella el mapa queda incompleto.
+    # Waits for the backend address: without it the map is incomplete.
     if: vars.VITE_API_URL != ''
     runs-on: ubuntu-latest
     environment:
@@ -25,7 +25,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # GitHub Pages sirve el sitio dentro de una carpeta con el nombre del repositorio.
+      # GitHub Pages serves the site inside a folder named after the repository.
       - run: npm run build -- --base=/${{ github.event.repository.name }}/
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}

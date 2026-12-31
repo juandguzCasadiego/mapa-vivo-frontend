@@ -3,9 +3,9 @@ import type { Feature, Point } from 'geojson'
 export interface Group {
   departamento: string
   techos: number
-  /** Metros cuadrados entre todos. */
+  /** Square meters in total. */
   area: number | null
-  /** Fecha de la foto, si el grupo no viene de los datos de Google ni de Microsoft. */
+  /** Photo date, if the group does not come from Google or Microsoft data. */
   foto: string | null
 }
 
@@ -15,7 +15,7 @@ export interface GroupIndex {
   total: number
   areaDegrees: number
   departamentos: string[]
-  /** Zonas con algún grupo, por ejemplo -143/9. */
+  /** Areas with at least one group, for example -143/9. */
   zonas: string[]
 }
 

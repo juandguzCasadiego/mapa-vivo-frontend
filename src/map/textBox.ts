@@ -1,4 +1,4 @@
-/** Ficha de texto para un punto del mapa. La primera línea va de título. */
+/** Text card for a point on the map. The first line is the title. */
 export function textBox(lines: string[]): HTMLElement {
   const box = document.createElement('div')
   box.className = 'detection'

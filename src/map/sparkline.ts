@@ -2,7 +2,7 @@ const WIDTH = 240
 const HEIGHT = 56
 const SVG = 'http://www.w3.org/2000/svg'
 
-/** Puntos de la línea, con el cero en la base. */
+/** Points of the line, with zero at the base. */
 export function linePoints(values: number[]): string {
   const top = Math.max(...values, 1)
   return values
@@ -10,7 +10,7 @@ export function linePoints(values: number[]): string {
     .join(' ')
 }
 
-/** Línea pequeña con la historia de un municipio y sus años de inicio y fin. */
+/** Small line with the history of a municipality and its first and last years. */
 export function sparkline(values: number[], from: number, label: string): HTMLElement {
   const figure = document.createElement('figure')
   figure.className = 'sparkline'

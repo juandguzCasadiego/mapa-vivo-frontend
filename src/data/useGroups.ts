@@ -6,7 +6,7 @@ import { useAreas } from './useAreas'
 import { ALL_BUILDINGS_ZOOM } from './useBuildings'
 import { useDetections, type Detections } from './useDetections'
 
-/** Los grupos son demasiados para verlos de lejos, así que solo se cargan los de la vista. */
+/** There are too many groups for the far view, so only those in view load. */
 export function useGroups(
   view: Viewport | null,
   enabled: boolean,
