@@ -35,7 +35,7 @@ export function useMap(container: RefObject<HTMLDivElement | null>): { map: MapL
       })
     } catch {
       // Se avisa después del montaje, cuando el estado ya se puede cambiar.
-      if (!failed.current) queueMicrotask(() => setError('Este navegador no puede mostrar el mapa porque no tiene WebGL activo.'))
+      if (!failed.current) queueMicrotask(() => setError('This browser cannot show the map because WebGL is not enabled.'))
       failed.current = true
       return
     }

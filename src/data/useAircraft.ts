@@ -60,7 +60,7 @@ export function useAircraft(view: AircraftView | null): AircraftState {
       }
       current.onclose = () => {
         if (closed) return
-        setState((previous) => ({ ...previous, error: 'Conexión perdida. Reintentando.' }))
+        setState((previous) => ({ ...previous, error: 'Connection lost. Trying again.' }))
         retry = setTimeout(connect, delay)
         delay = Math.min(delay * 2, MAX_RETRY_MS)
       }

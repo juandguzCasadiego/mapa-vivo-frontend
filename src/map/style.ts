@@ -67,7 +67,7 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
       tileSize: sharpTileSize(window.devicePixelRatio),
       // Algunas ciudades llegan a 20. Donde no hay, se mantiene el nivel anterior.
       maxzoom: 20,
-      attribution: 'Imágenes de archivo: Esri, Maxar, Earthstar Geographics',
+      attribution: 'Archive imagery: Esri, Maxar, Earthstar Geographics',
     },
     daily: {
       type: 'raster',
@@ -105,14 +105,14 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
       data: EMPTY,
     },
     groups: { type: 'geojson', data: EMPTY },
-    coca: { type: 'geojson', data: EMPTY, attribution: 'Coca: SIMCI, Ministerio de Justicia y Ministerio de Defensa (CC BY-SA 4.0), límites de geoBoundaries' },
+    coca: { type: 'geojson', data: EMPTY, attribution: 'Coca: SIMCI, Ministry of Justice and Ministry of Defense of Colombia (CC BY-SA 4.0). Associations: INVIAS, DNP, UPRA and Ministry of Education (CC BY-SA 4.0). Boundaries from geoBoundaries' },
     buildings: {
       type: 'geojson',
       data: EMPTY,
-      attribution: 'Edificios: Google Open Buildings (CC BY 4.0) y Microsoft, límites de OpenStreetMap, cobertura de ESA WorldCover y modelos propios con Copernicus Sentinel-2',
+      attribution: 'Buildings: Google Open Buildings (CC BY 4.0) and Microsoft, boundaries from OpenStreetMap, tree cover from ESA WorldCover, own models with Copernicus Sentinel-2',
     },
     cell: { type: 'geojson', data: EMPTY },
-    aircraft: { type: 'geojson', data: EMPTY, attribution: 'Aviones: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>' },
+    aircraft: { type: 'geojson', data: EMPTY, attribution: 'Aircraft: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>' },
   },
   layers: [
     { id: 'background', type: 'background', paint: { 'background-color': '#24536a' } },

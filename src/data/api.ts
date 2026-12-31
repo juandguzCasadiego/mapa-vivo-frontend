@@ -51,11 +51,11 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
     response = await fetch(`${API_URL}${path}`, { signal })
   } catch (error) {
     if (signal?.aborted) throw error
-    throw new Error('No hay conexión con el servidor. Revisa que el backend esté encendido.', { cause: error })
+    throw new Error('Cannot reach the server. Check that the backend is running.', { cause: error })
   }
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as { message?: string } | null
-    throw new Error(body?.message ?? `El servidor respondió con el código ${response.status}`)
+    throw new Error(body?.message ?? `The server answered with code ${response.status}`)
   }
   return (await response.json()) as T
 }
@@ -73,18 +73,18 @@ export async function fetchClouds(signal: AbortSignal): Promise<CloudLayer[]> {
   return (await get<{ layers: CloudLayer[] }>('/api/clouds', signal)).layers
 }
 
-/** Solo los caseríos con edificios conocidos cerca. */
+/** Only settlements with known buildings nearby. */
 export async function fetchSettlements(signal: AbortSignal): Promise<Detections<Settlement>> {
   const { settlements } = await get<{ settlements: Detections<Settlement> }>('/api/settlements', signal)
   return { ...settlements, features: settlements.features.filter((f) => !f.properties.nuevo) }
 }
 
 export async function fetchBuildings(signal: AbortSignal): Promise<BuildingData> {
-  // El número cambia con el formato, para no leer una respuesta vieja guardada en el navegador.
+  // The number changes with the format, to avoid an old answer cached in the browser.
   return readBuildings(await get<BuildingsResponse>('/api/buildings?formato=4', signal))
 }
 
-/** Todos los edificios de una zona, por ejemplo -143/9. */
+/** Every building of an area, for example -143/9. */
 export async function fetchBuildingArea(key: string): Promise<Row[]> {
   return (await get<{ rows: Row[] }>(`/api/buildings/${key}`)).rows
 }
@@ -97,12 +97,12 @@ export function fetchGroupIndex(signal: AbortSignal): Promise<GroupIndex> {
   return get<GroupIndex>('/api/groups', signal)
 }
 
-/** Los grupos pequeños de una zona. */
+/** The small groups of an area. */
 export async function fetchGroupArea(key: string): Promise<GroupRow[]> {
   return (await get<{ rows: GroupRow[] }>(`/api/groups/${key}`)).rows
 }
 
-/** MapLibre pide las teselas desde un worker, que necesita la dirección completa. */
+/** MapLibre requests tiles from a worker, which needs the full address. */
 export function sentinelTiles(): string {
   return `${API_URL || window.location.origin}/api/sentinel/{z}/{x}/{y}`
 }
