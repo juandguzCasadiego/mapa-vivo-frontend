@@ -2,9 +2,23 @@ import { Popup, type GeoJSONSource, type Map as MapLibreMap, type MapLayerMouseE
 import { useEffect } from 'react'
 import type { CocaData, Municipality } from '../data/coca'
 import { cocaLines } from '../lib/format'
+import { sparkline } from './sparkline'
 import { textBox } from './textBox'
 import { EMPTY } from './style'
 import { POINT_LAYERS } from './usePointLayer'
+
+/** Corre el mapa lo justo para que la ficha quepa entera. */
+function reveal(map: MapLibreMap, popup: Popup): void {
+  const margin = 12
+  const card = popup.getElement().getBoundingClientRect()
+  const view = map.getContainer().getBoundingClientRect()
+  const right = Math.max(card.right + margin - view.right, 0)
+  const bottom = Math.max(card.bottom + margin - view.bottom, 0)
+  // Si no cabe, manda la esquina de arriba, donde está el nombre.
+  const x = card.left - margin - view.left < right ? card.left - margin - view.left : right
+  const y = card.top - margin - view.top < bottom ? card.top - margin - view.top : bottom
+  if (x !== 0 || y !== 0) map.panBy([x, y])
+}
 
 /** Pinta los municipios. De cerca desaparece, porque el dato no sirve para mirar una casa. */
 export function useCocaLayer(map: MapLibreMap | null, data: CocaData | null): void {
@@ -18,8 +32,16 @@ export function useCocaLayer(map: MapLibreMap | null, data: CocaData | null): vo
     const open = (event: MapLayerMouseEvent) => {
       const feature = event.features?.[0]
       if (!feature || map.queryRenderedFeatures(event.point, { layers: [...POINT_LAYERS] }).length > 0) return
-      const lines = cocaLines(feature.properties as Municipality, data.summary.ano)
-      popup.setLngLat(event.lngLat).setDOMContent(textBox(lines)).addTo(map)
+      const municipality = feature.properties as Municipality
+      const trend = data.trends.municipios[municipality.codigo]
+      const box = textBox(cocaLines(municipality, data.summary.ano, trend))
+      if (trend) {
+        const from = data.trends.resumen.desde
+        const label = `Hectáreas de coca en ${municipality.municipio} de ${from} a ${data.trends.resumen.ano}`
+        box.children[1]?.after(sparkline(trend.serie, from, label))
+      }
+      popup.setLngLat(event.lngLat).setDOMContent(box).addTo(map)
+      reveal(map, popup)
     }
     map.on('click', 'coca', open)
     return () => {

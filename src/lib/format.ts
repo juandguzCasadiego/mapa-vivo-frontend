@@ -1,5 +1,5 @@
 import type { Building } from '../data/buildings'
-import type { Municipality } from '../data/coca'
+import type { Municipality, Trend } from '../data/coca'
 import type { Group } from '../data/groups'
 import type { Settlement } from '../data/useDetections'
 
@@ -80,12 +80,18 @@ export function groupLines({ departamento, techos, area, foto }: Group): string[
   ]
 }
 
-export function cocaLines({ municipio, departamento, hectareas, antes, destruidos }: Municipality, year: number): string[] {
+export function cocaLines(
+  { municipio, departamento, hectareas, antes, destruidos }: Municipality,
+  year: number,
+  trend?: Trend,
+): string[] {
   const number = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: n < 10 ? 1 : 0 })
   return [
     municipio,
     departamento,
     `${number(hectareas)} hectáreas de coca en ${year}, ${number(antes)} en ${year - 1}`,
+    ...(trend ? [`Tendencia desde ${year - 3}: ${trend.tendencia}`] : []),
+    ...(trend && hectareas >= 1 ? [`Rango probable en ${year + 1}: ${number(trend.rango[0])} a ${number(trend.rango[1])} hectáreas`] : []),
     `${number(destruidos)} laboratorios y otras instalaciones destruidos en ${year}`,
     'Es el total del municipio. No señala ninguna casa ni finca.',
   ]

@@ -390,12 +390,47 @@ small {
   line-height: 1.4;
 }
 
+@media (max-width: 720px) {
+  .detection {
+    max-height: 290px;
+    overflow-y: auto;
+  }
+}
+
+/* La ficha va por encima de los créditos. */
+.maplibregl-popup {
+  z-index: 3;
+}
+
 .detection strong {
   font-size: 16px;
 }
 
 .detection p {
   margin: 4px 0 0;
+}
+
+.sparkline {
+  margin: 8px 0 4px;
+}
+
+.sparkline svg {
+  display: block;
+  width: 100%;
+  border-bottom: 1px solid #cfcdc6;
+}
+
+.sparkline polyline {
+  fill: none;
+  stroke: #a81c60;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.sparkline figcaption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
 }
 
 .departments {
