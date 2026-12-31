@@ -92,7 +92,9 @@ export function cocaLines(
     `${number(hectareas)} hectáreas de coca en ${year}, ${number(antes)} en ${year - 1}`,
     ...(trend ? [`Tendencia desde ${year - 3}: ${trend.tendencia}`] : []),
     ...(trend && hectareas >= 1 ? [`Rango probable en ${year + 1}: ${number(trend.rango[0])} a ${number(trend.rango[1])} hectáreas`] : []),
-    `${number(destruidos)} laboratorios y otras instalaciones destruidos en ${year}`,
+    destruidos === 1
+      ? `1 laboratorio u otra instalación destruida en ${year}`
+      : `${number(destruidos)} laboratorios y otras instalaciones destruidos en ${year}`,
     'Es el total del municipio. No señala ninguna casa ni finca.',
   ]
 }
