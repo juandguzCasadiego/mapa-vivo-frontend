@@ -56,7 +56,8 @@ export function useCloudLayers(map: MapLibreMap | null, layers: CloudLayer[], vi
             // Las nubes se desvanecen al acercarse para dejar ver el terreno.
             paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.9, 9, 0] },
           },
-          'places',
+          // Debajo de la coca, porque la imagen de nubes es casi opaca y la taparía.
+          'coca',
         )
       } else if (source.tiles?.[0] !== cloud.tiles) {
         source.setTiles([cloud.tiles])
