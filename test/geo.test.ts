@@ -46,7 +46,7 @@ describe('satellite of the area', () => {
 
 describe('border marks', () => {
   it('uses round values and respects the maximum', () => {
-    expect(ticks(-74.12, -73.98, 8)).toEqual({ values: [-74.12, -74.1, -74.08, -74.06, -74.04, -74.02, -74, -73.98], decimals: 2 })
+    expect(ticks(-74.12, -73.98, 8)).toEqual({ values: [-74.12, -74.1, -74.08, -74.06, -74.04, -74.02, -74, -73.98], decimals: 2, step: 0.02 })
     expect(ticks(-180, 180, 6).values.length).toBeLessThanOrEqual(13)
   })
 })
