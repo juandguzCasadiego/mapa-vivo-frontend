@@ -3,10 +3,10 @@ import { latitude, longitude } from '../lib/format'
 import { ticks } from '../lib/geo'
 import type { Viewport } from '../map/useViewport'
 
-// Más lejos el mapa es un globo y el borde ya no corresponde a una coordenada.
+// Farther out the map is a globe and the border no longer matches a coordinate.
 const MIN_ZOOM = 7
 
-/** Marco de la hoja: marca longitudes arriba y latitudes a la izquierda. */
+/** Sheet frame: longitudes along the top and latitudes on the left. */
 export function Collar({ map, view }: { map: MapLibreMap | null; view: Viewport | null }) {
   if (!map || !view || view.zoom < MIN_ZOOM) {
     return (

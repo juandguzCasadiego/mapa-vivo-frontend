@@ -23,7 +23,7 @@ function read(map: MapLibreMap): Viewport {
   }
 }
 
-/** Vista actual. "live" cambia en cada cuadro y "settled" al terminar el movimiento. */
+/** Current view. "live" changes on every frame and "settled" when the movement ends. */
 export function useViewport(map: MapLibreMap | null): { live: Viewport | null; settled: Viewport | null } {
   const [live, setLive] = useState<Viewport | null>(null)
   const [settled, setSettled] = useState<Viewport | null>(null)

@@ -10,7 +10,7 @@ const GRID_MIN_ZOOM: Record<CellSize, number> = { 100: 14, 50: 15, 10: 17.5 }
 
 export function useImagery(map: MapLibreMap | null, imagery: Imagery, { archive, cloudy }: ArchivePhoto, dailyDate: string): void {
   useEffect(() => {
-    // La lista de teselas no existe hasta que la fuente termina de cargar.
+    // The tile list does not exist until the source finishes loading.
     const source = map?.getSource<RasterTileSource>('archive')
     if (source && source.tiles?.[0] !== archive.tiles) source.setTiles([archive.tiles])
   }, [map, archive])
@@ -27,7 +27,7 @@ export function useImagery(map: MapLibreMap | null, imagery: Imagery, { archive,
     show('daily', imagery !== 'archive')
     show('sentinel', imagery === 'recent')
     show('clean', imagery === 'archive')
-    // De cerca manda la foto nítida, salvo que ahí esté tapada por nubes.
+    // Up close the sharp photo wins, unless clouds cover it there.
     map.setLayerZoomRange('clean', CLEAN_MIN_ZOOM, cloudy ? 24 : DETAIL_ZOOM)
   }, [map, imagery, cloudy])
 }
@@ -53,10 +53,10 @@ export function useCloudLayers(map: MapLibreMap | null, layers: CloudLayer[], vi
             type: 'raster',
             source: id,
             maxzoom: 9,
-            // Las nubes se desvanecen al acercarse para dejar ver el terreno.
+            // Clouds fade out when zooming in, to show the ground.
             paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.9, 9, 0] },
           },
-          // Debajo de la coca, porque la imagen de nubes es casi opaca y la taparía.
+          // Below the coca, because the cloud image is almost opaque and would cover it.
           'coca',
         )
       } else if (source.tiles?.[0] !== cloud.tiles) {
@@ -95,7 +95,7 @@ export function useGrid(map: MapLibreMap | null, size: CellSize): void {
         const lines = await fetchGrid([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], size, signal)
         if (!signal.aborted) source()?.setData(lines)
       } catch {
-        // La cuadrícula es una ayuda visual: si falla, el mapa sigue siendo útil.
+        // The grid is a visual aid: if it fails, the map is still useful.
         if (!signal.aborted) source()?.setData(EMPTY)
       }
     }

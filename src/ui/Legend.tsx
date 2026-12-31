@@ -4,9 +4,9 @@ import type { Department } from '../data/buildings'
 import type { Imagery } from '../map/style'
 
 const IMAGERY: { value: Imagery; label: string }[] = [
-  { value: 'today', label: 'Hoy' },
-  { value: 'recent', label: 'Más reciente' },
-  { value: 'archive', label: 'Más nítida' },
+  { value: 'today', label: 'Today' },
+  { value: 'recent', label: 'Most recent' },
+  { value: 'archive', label: 'Sharpest' },
 ]
 
 interface Toggle {
@@ -58,7 +58,7 @@ export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, bu
     <footer className="legend">
       <h1>Mapa Vivo</h1>
       <form onSubmit={submit} noValidate>
-        <label htmlFor="coordinates">Latitud y longitud</label>
+        <label htmlFor="coordinates">Latitude and longitude</label>
         <div className="field">
           <input
             id="coordinates"
@@ -69,16 +69,16 @@ export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, bu
             aria-invalid={invalid}
             aria-describedby={invalid ? 'coordinates-help' : undefined}
           />
-          <button type="submit">Ir</button>
+          <button type="submit">Go</button>
         </div>
         {invalid && (
           <small id="coordinates-help" className="problem" role="alert">
-            Escribe dos números, por ejemplo 4.7110, -74.0721
+            Type two numbers, for example 4.7110, -74.0721
           </small>
         )}
       </form>
       <div className="imagery">
-        <div className="switch" role="group" aria-label="Imagen del suelo">
+        <div className="switch" role="group" aria-label="Ground imagery">
           {IMAGERY.map(({ value, label }) => (
             <button key={value} type="button" aria-pressed={imagery === value} onClick={() => onImagery(value)}>
               {label}
@@ -87,20 +87,20 @@ export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, bu
         </div>
         <small>{imageryStatus}</small>
       </div>
-      <LayerToggle name="Nubes" {...clouds} />
-      <LayerToggle name="Aviones" {...aircraft} />
-      <LayerToggle name="Techos solos" {...buildings} />
+      <LayerToggle name="Clouds" {...clouds} />
+      <LayerToggle name="Aircraft" {...aircraft} />
+      <LayerToggle name="Isolated roofs" {...buildings} />
       {departments.length > 0 && (
         <select
           className="departments"
-          aria-label="Ver un departamento"
+          aria-label="Go to a department"
           value=""
           onChange={(event) => {
             const chosen = departments.find((d) => d.name === event.target.value)
             if (chosen) onDepartment(chosen)
           }}
         >
-          <option value="">Ver un departamento</option>
+          <option value="">Go to a department</option>
           {departments.map(({ name, count }) => (
             <option key={name} value={name}>
               {`${name} (${count})`}
@@ -108,9 +108,9 @@ export function Legend({ imagery, onImagery, imageryStatus, clouds, aircraft, bu
           ))}
         </select>
       )}
-      <LayerToggle name="Grupos pequeños" {...groups} />
-      <LayerToggle name="Caseríos" {...settlements} />
-      <LayerToggle name="Coca por municipio" {...coca} />
+      <LayerToggle name="Small groups" {...groups} />
+      <LayerToggle name="Settlements" {...settlements} />
+      <LayerToggle name="Coca by municipality" {...coca} />
     </footer>
   )
 }

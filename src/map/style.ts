@@ -4,24 +4,24 @@ import { sentinelTiles } from '../data/api'
 
 export const SELECTION = '#d81b7a'
 export const SENTINEL_MIN_ZOOM = 12
-/** Desde aquí un cuadro de 10 m ocupa más de un píxel y se ve mejor la foto de archivo. */
+/** From here on a 10 m square takes more than one pixel and the archive photo looks better. */
 export const DETAIL_ZOOM = 14
-/** today: foto diaria de la NASA. recent: última pasada de 10 m. archive: la más nítida, de cualquier año. */
+/** today: daily NASA photo. recent: last 10 m pass. archive: the sharpest, from any year. */
 export type Imagery = 'today' | 'recent' | 'archive'
-/** Más cerca se verían techos sobre el color del municipio, y el dato no habla de ellos. */
+/** Any closer, roofs would show over the municipality color, and the data is not about them. */
 export const COCA_MAX_ZOOM = 10
 export const AIRCRAFT_MIN_ZOOM = 5
-// Sin blankTile, Esri manda un cuadro gris donde no tiene detalle y tapa el nivel anterior.
+// Without blankTile, Esri sends a gray square where it has no detail and covers the previous level.
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services'
 export interface Archive {
   tiles: string
-  /** Capa que dice cuándo se tomó cada foto. */
+  /** Layer that says when each photo was taken. */
   metadata: string
 }
 
 /**
- * Versiones de la foto de archivo, con la actual primero. En muchas zonas rurales
- * la de 2023 usa una toma más nítida que la que la reemplazó.
+ * Versions of the archive photo, current one first. In many rural areas the 2023
+ * version uses a sharper shot than the one that replaced it.
  */
 export const ARCHIVES: [Archive, ...Archive[]] = [
   {
@@ -39,18 +39,18 @@ export function fillTile(template: string, z: number, x: number, y: number): str
   return template.replace('{z}', `${z}`).replace('{y}', `${y}`).replace('{x}', `${x}`)
 }
 
-/** Foto de todo el mundo en un día, del satélite NOAA-20. Cada píxel mide unos 250 m. */
+/** Photo of the whole world in one day, from the NOAA-20 satellite. Each pixel is about 250 m. */
 export function dailyTiles(date: string): string {
   return `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`
 }
 
-/** Más lejos se ve el globo completo y basta la foto de archivo. */
+/** Farther out the whole globe shows and the archive photo is enough. */
 export const CLEAN_MIN_ZOOM = 5
 
 /**
- * Tamaño con el que se dibuja cada tesela. MapLibre redondea el nivel de detalle
- * y no mira la densidad de la pantalla. Con teselas más pequeñas pide un nivel
- * más fino y la foto no se estira.
+ * Size at which each tile is drawn. MapLibre rounds the detail level and ignores
+ * the screen density. With smaller tiles it requests a finer level and the photo
+ * is not stretched.
  */
 export function sharpTileSize(pixelRatio: number): number {
   return pixelRatio >= 1.5 ? 128 : 181
@@ -65,16 +65,16 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
       type: 'raster',
       tiles: [ARCHIVES[0].tiles],
       tileSize: sharpTileSize(window.devicePixelRatio),
-      // Algunas ciudades llegan a 20. Donde no hay, se mantiene el nivel anterior.
+      // Some cities reach 20. Where there is none, the previous level stays.
       maxzoom: 20,
-      attribution: 'Imágenes de archivo: Esri, Maxar, Earthstar Geographics',
+      attribution: 'Archive imagery: Esri, Maxar, Earthstar Geographics',
     },
     daily: {
       type: 'raster',
       tiles: [dailyTiles(dailyDate)],
       tileSize: sharpTileSize(window.devicePixelRatio),
       maxzoom: 9,
-      attribution: 'Foto diaria: NASA GIBS, NOAA-20 VIIRS',
+      attribution: 'Daily photo: NASA GIBS, NOAA-20 VIIRS',
     },
     clean: {
       type: 'raster',
@@ -87,11 +87,11 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
     sentinel: {
       type: 'raster',
       tiles: [sentinelTiles()],
-      // Vienen de 512 píxeles. En el nivel 14 ya superan los 10 m del satélite.
+      // They come at 512 pixels. At level 14 they already exceed the 10 m of the satellite.
       tileSize: 512,
       minzoom: 11,
       maxzoom: 14,
-      attribution: 'Contiene datos modificados de Copernicus Sentinel',
+      attribution: 'Contains modified Copernicus Sentinel data',
     },
     places: {
       type: 'raster',
@@ -105,14 +105,14 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
       data: EMPTY,
     },
     groups: { type: 'geojson', data: EMPTY },
-    coca: { type: 'geojson', data: EMPTY, attribution: 'Coca: SIMCI, Ministerio de Justicia y Ministerio de Defensa (CC BY-SA 4.0), límites de geoBoundaries' },
+    coca: { type: 'geojson', data: EMPTY, attribution: 'Coca: SIMCI, Ministry of Justice and Ministry of Defense of Colombia (CC BY-SA 4.0). Associations: INVIAS, DNP, UPRA and Ministry of Education (CC BY-SA 4.0). Boundaries from geoBoundaries' },
     buildings: {
       type: 'geojson',
       data: EMPTY,
-      attribution: 'Edificios: Google Open Buildings (CC BY 4.0) y Microsoft, límites de OpenStreetMap, cobertura de ESA WorldCover y modelos propios con Copernicus Sentinel-2',
+      attribution: 'Buildings: Google Open Buildings (CC BY 4.0) and Microsoft, boundaries from OpenStreetMap, tree cover from ESA WorldCover, own models with Copernicus Sentinel-2',
     },
     cell: { type: 'geojson', data: EMPTY },
-    aircraft: { type: 'geojson', data: EMPTY, attribution: 'Aviones: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>' },
+    aircraft: { type: 'geojson', data: EMPTY, attribution: 'Aircraft: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>' },
   },
   layers: [
     { id: 'background', type: 'background', paint: { 'background-color': '#24536a' } },
@@ -132,7 +132,7 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
       source: 'coca',
       maxzoom: COCA_MAX_ZOOM,
       paint: {
-        // Un solo color, más oscuro donde hay más coca. Gris: solo laboratorios destruidos.
+        // A single color, darker where there is more coca. Gray: only destroyed labs.
         'fill-color': [
           'case',
           ['==', ['get', 'hectareas'], 0],
@@ -184,7 +184,7 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 1.5, 9, 3, 14, 8, 18, 26],
         'circle-color': ['match', ['get', 'senal'], 'alta', '#00e5ff', 'media', '#9fe9f2', '#e3eef0'],
-        // De cerca queda solo el aro, para no tapar el edificio.
+        // Up close only the ring remains, so the building is not covered.
         'circle-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0.9, 15, 0],
         'circle-stroke-color': ['match', ['get', 'senal'], 'alta', '#00e5ff', 'media', '#9fe9f2', '#e3eef0'],
         'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 0, 14, 2],
@@ -213,7 +213,7 @@ export const baseStyle = (dailyDate: string): StyleSpecification => ({
   ],
 })
 
-/** Silueta apuntando al norte, dibujada al doble para pantallas densas. */
+/** Silhouette pointing north, drawn at double size for dense screens. */
 export function planeIcon(): ImageData {
   const size = 64
   const canvas = document.createElement('canvas')

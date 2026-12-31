@@ -3,8 +3,8 @@ import type { Municipality, Trend } from '../data/coca'
 import type { Group } from '../data/groups'
 import type { Settlement } from '../data/useDetections'
 
-const relative = new Intl.RelativeTimeFormat('es', { numeric: 'auto' })
-const dateTime = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeStyle: 'short' })
+const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+const dateTime = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeStyle: 'short' })
 
 export function ago(iso: string, now: number): string {
   const minutes = Math.round((Date.parse(iso) - now) / 60_000)
@@ -20,19 +20,19 @@ interface AircraftSummary {
   error: string | null
 }
 
-/** Mientras haya aviones en pantalla, un fallo se cuenta como retraso y no como error. */
+/** While there are aircraft on screen, a failure is reported as a delay and not as an error. */
 export function aircraftSummary({ visible, receivedAt, error }: AircraftSummary, now: number): string {
-  if (!receivedAt) return error ?? 'Conectando'
-  if (!error) return visible ? `${visible} a la vista` : 'Ninguno a la vista'
+  if (!receivedAt) return error ?? 'Connecting'
+  if (!error) return visible ? `${visible} in view` : 'None in view'
   const seconds = Math.max(0, Math.round((now - receivedAt) / 1000))
-  return seconds < 60 ? 'Datos de hace menos de un minuto' : `Datos de ${ago(new Date(receivedAt).toISOString(), now)}`
+  return seconds < 60 ? 'Data from less than a minute ago' : `Data from ${ago(new Date(receivedAt).toISOString(), now)}`
 }
 
 export function longDate(iso: string): string {
   return dateTime.format(new Date(iso))
 }
 
-const day = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeZone: 'UTC' })
+const day = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' })
 
 export function shortDate(date: Date): string {
   return day.format(date)
@@ -40,44 +40,52 @@ export function shortDate(date: Date): string {
 
 export function settlementLines(s: Omit<Settlement, 'nuevo'>): string[] {
   return [
-    'Caserío detectado',
+    'Detected settlement',
     s.zona,
-    `Confianza ${Math.round(s.confianza * 100)} %, coinciden ${s.modelos} de 4 modelos`,
-    `${s.edificios} edificios conocidos cerca`,
-    `Imagen del ${shortDate(new Date(s.imagen))}`,
+    `Confidence ${Math.round(s.confianza * 100)}%, ${s.modelos} of 4 models agree`,
+    `${s.edificios} known buildings nearby`,
+    `Image from ${shortDate(new Date(s.imagen))}`,
   ]
 }
 
 export function buildingLines({ departamento, area, vecino, senal, enSelva, revisado, visto }: Building): string[] {
   const date = (value: string) => shortDate(new Date(value))
   const seen = {
-    alta: 'Se nota con claridad en el satélite',
-    media: 'Se nota poco en el satélite',
-    baja: 'No se distingue. Puede estar tapado por árboles o ya no existir.',
-    'sin revisar': 'Todavía sin una imagen despejada',
+    alta: 'Clearly visible from the satellite',
+    media: 'Barely visible from the satellite',
+    baja: 'Not visible. It may be under trees or no longer exist.',
+    'sin revisar': 'No clear image yet',
   }
-  // MapLibre omite las propiedades vacías, así que pueden llegar sin definir.
+  // MapLibre drops empty properties, so they may arrive undefined.
   return [
-    enSelva ? 'Techo solo en selva' : 'Techo solo',
+    enSelva ? 'Isolated roof in forest' : 'Isolated roof',
     departamento,
-    `${area} m², el más cercano está a ${vecino.toLocaleString('es-CO')} m`,
+    `${area} m², the nearest one is ${vecino.toLocaleString('en-US')} m away`,
     seen[senal],
-    ...(visto ? [`Visto por última vez el ${date(visto)}`] : []),
-    ...(revisado && revisado !== visto ? [`Revisado el ${date(revisado)}`] : []),
+    ...(visto ? [`Last seen on ${date(visto)}`] : []),
+    ...(revisado && revisado !== visto ? [`Checked on ${date(revisado)}`] : []),
   ]
 }
 
 export function groupLines({ departamento, techos, area, foto }: Group): string[] {
   return [
-    `Grupo de ${techos} techos`,
+    `Group of ${techos} roofs`,
     departamento,
     ...(foto
-      ? [`Visto en la foto del ${shortDate(new Date(foto))}`]
+      ? [`Seen in the photo from ${shortDate(new Date(foto))}`]
       : [
-          `${(area ?? 0).toLocaleString('es-CO')} m² entre todos, sin otro edificio a menos de 100 m`,
-          'Según los datos de Google y Microsoft. No se revisa en el satélite.',
+          `${(area ?? 0).toLocaleString('en-US')} m² in total, with no other building within 100 m`,
+          'From Google and Microsoft data. Not checked by satellite.',
         ]),
   ]
+}
+
+const TREND: Record<Trend['tendencia'], string> = {
+  sube: 'rising',
+  baja: 'falling',
+  estable: 'stable',
+  aparece: 'new',
+  'sin coca': 'no coca',
 }
 
 export function cocaLines(
@@ -85,17 +93,17 @@ export function cocaLines(
   year: number,
   trend?: Trend,
 ): string[] {
-  const number = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: n < 10 ? 1 : 0 })
+  const number = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 1 : 0 })
   return [
     municipio,
     departamento,
-    `${number(hectareas)} hectáreas de coca en ${year}, ${number(antes)} en ${year - 1}`,
-    ...(trend ? [`Tendencia desde ${year - 3}: ${trend.tendencia}`] : []),
-    ...(trend && hectareas >= 1 ? [`Rango probable en ${year + 1}: ${number(trend.rango[0])} a ${number(trend.rango[1])} hectáreas`] : []),
+    `${number(hectareas)} ha of coca in ${year}, ${number(antes)} in ${year - 1}`,
+    ...(trend ? [`Trend since ${year - 3}: ${TREND[trend.tendencia]}`] : []),
+    ...(trend && hectareas >= 1 ? [`Likely range in ${year + 1}: ${number(trend.rango[0])} to ${number(trend.rango[1])} ha`] : []),
     destruidos === 1
-      ? `1 laboratorio u otra instalación destruida en ${year}`
-      : `${number(destruidos)} laboratorios y otras instalaciones destruidos en ${year}`,
-    'Es el total del municipio. No señala ninguna casa ni finca.',
+      ? `1 lab or other site destroyed in ${year}`
+      : `${number(destruidos)} labs and other sites destroyed in ${year}`,
+    'This is the total for the municipality. It does not point to any house or farm.',
   ]
 }
 
@@ -105,7 +113,7 @@ export function latitude(value: number, decimals = 5): string {
 
 export function longitude(value: number, decimals = 5): string {
   const wrapped = ((((value + 180) % 360) + 360) % 360) - 180
-  return `${Math.abs(wrapped).toFixed(decimals)}° ${wrapped < 0 ? 'O' : 'E'}`
+  return `${Math.abs(wrapped).toFixed(decimals)}° ${wrapped < 0 ? 'W' : 'E'}`
 }
 
 export function satelliteName(platform: string): string {

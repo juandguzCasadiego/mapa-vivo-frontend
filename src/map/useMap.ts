@@ -7,10 +7,10 @@ import { baseStyle, planeIcon } from './style'
 
 setWorkerUrl(workerUrl)
 
-// remove() borra el hash. Se guarda para no perder el enlace si React monta dos veces.
+// remove() clears the hash. It is saved so the link survives when React mounts twice.
 const initialHash = window.location.hash
 
-/** Crea el mapa una vez. Devuelve null hasta que el estilo está listo. */
+/** Creates the map once. Returns null until the style is ready. */
 export function useMap(container: RefObject<HTMLDivElement | null>): { map: MapLibreMap | null; error: string | null } {
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -26,7 +26,7 @@ export function useMap(container: RefObject<HTMLDivElement | null>): { map: MapL
         center: [-60, 12],
         zoom: 2.5,
         maxZoom: 20,
-        // El norte queda siempre arriba para que las coordenadas del borde sean correctas.
+        // North always stays up so the border coordinates are right.
         dragRotate: false,
         pitchWithRotate: false,
         touchPitch: false,
@@ -34,8 +34,8 @@ export function useMap(container: RefObject<HTMLDivElement | null>): { map: MapL
         attributionControl: false,
       })
     } catch {
-      // Se avisa después del montaje, cuando el estado ya se puede cambiar.
-      if (!failed.current) queueMicrotask(() => setError('Este navegador no puede mostrar el mapa porque no tiene WebGL activo.'))
+      // Reported after mounting, when the state can already change.
+      if (!failed.current) queueMicrotask(() => setError('This browser cannot show the map because WebGL is not enabled.'))
       failed.current = true
       return
     }
@@ -49,8 +49,8 @@ export function useMap(container: RefObject<HTMLDivElement | null>): { map: MapL
       instance.addImage('plane', planeIcon(), { pixelRatio: 2 })
       setMap(instance)
     })
-    // En pantallas angostas los créditos taparían medio mapa. Quedan detrás del botón "i".
-    // MapLibre los abre al cargar las fuentes, así que se recogen después.
+    // On narrow screens the credits would cover half the map. They stay behind the "i" button.
+    // MapLibre opens them when the sources load, so they are collapsed afterwards.
     void instance.once('load', () => {
       if (window.innerWidth > 720) return
       const credits = instance.getContainer().querySelector('.maplibregl-ctrl-attrib')

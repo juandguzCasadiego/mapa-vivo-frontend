@@ -3,19 +3,19 @@ import { useEffect, useState } from 'react'
 
 export interface Settlement {
   zona: string
-  /** Probabilidad estimada, de 0 a 1. */
+  /** Estimated probability, from 0 to 1. */
   confianza: number
-  /** Cuántos de los cuatro modelos coinciden. */
+  /** How many of the four models agree. */
   modelos: number
   edificios: number
-  /** Sin edificios conocidos cerca. Casi siempre es una falsa alarma. */
+  /** No known buildings nearby. Almost always a false alarm. */
   nuevo: boolean
   imagen: string
 }
 
 export type Detections<T> = FeatureCollection<Point, T>
 
-/** Descarga la lista una sola vez, la primera vez que se enciende la capa. */
+/** Downloads the list only once, the first time the layer is turned on. */
 export function useDetections<D>(
   load: (signal: AbortSignal) => Promise<D>,
   enabled: boolean,

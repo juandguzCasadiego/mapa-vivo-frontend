@@ -30,7 +30,7 @@ export function useCell(selection: Selection | null, size: CellSize) {
     return () => controller.abort()
   }, [selection, size, key])
 
-  // Un resultado de otra selección no se muestra mientras llega el nuevo.
+  // A result from another selection is not shown while the new one arrives.
   const current = key !== '' && result.key === key ? result : NONE
   return { cell: current.cell, scene: current.scene, error: current.error, loading: key !== '' && current === NONE }
 }
